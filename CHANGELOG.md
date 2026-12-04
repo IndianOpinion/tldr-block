@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Word count: the zero width joiner and non-joiner (U+200D, U+200C) no longer split a word, so Malayalam, Hindi, Bengali, Kannada, Sinhala and Persian words spelled with them count once (#7). Word shingles change for text that contains them, so the first save after upgrading may treat such a post as materially changed.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

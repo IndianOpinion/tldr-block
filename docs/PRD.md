@@ -130,7 +130,9 @@ Terms used below:
 2. The word count counts runs of letters, combining marks and digits
    (Unicode classes L, M, N) separated by anything else. Combining marks
    belong to the word they follow, so Devanagari, Bengali, Tamil and other
-   Indic words count once, not once per syllable. For scripts written
+   Indic words count once, not once per syllable. The zero width joiner and
+   non-joiner (U+200D, U+200C) inside a word belong to it and never split
+   it; on their own they are not a word. For scripts written
    without spaces (Han, Hiragana, Katakana, Thai, Lao, Khmer, Myanmar) every
    two characters count as one word. The count is filterable.
 3. The minimum word count is a setting (default 600, range 100 to 10000)
