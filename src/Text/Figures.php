@@ -18,15 +18,28 @@ final class Figures
     ];
 
     /**
+     * A number: digits with optional separators. It must not follow a letter
+     * or mark, because digits glued after letters are part of a name
+     * (`COVID19`, `iPhone16`, `G20`, `H5N1`), and such names are often
+     * written without the digits elsewhere. The exceptions are currency
+     * codes written straight before an amount (`Rs500`, `INR500`). Digits
+     * followed by letters (`10km`, `5G`, `2nd`) are still numbers, and so is
+     * an amount after a symbol (`₹500`, `$5`).
+     */
+    private const NUMBER = '/(?<![\p{L}\p{M}\p{Nd}])(?<!\p{Nd}[,.\x{066B}\x{066C}])'
+        . '(?:(?i:Rs|Re|INR|USD|EUR|GBP|AED)(?=\p{Nd}))?'
+        . '(\p{Nd}+(?:[,.\x{066B}\x{066C}]\p{Nd}+)*)/u';
+
+    /**
      * @return list<string> normalised numbers, in order of first appearance
      */
     public static function extract(string $text): array
     {
-        if (preg_match_all('/\p{Nd}+(?:[,.\x{066B}\x{066C}]\p{Nd}+)*/u', $text, $m) === false) {
+        if (preg_match_all(self::NUMBER, $text, $m) === false) {
             return [];
         }
         $out = [];
-        foreach ($m[0] as $raw) {
+        foreach ($m[1] as $raw) {
             $n = self::normalise($raw);
             if ($n !== '' && !in_array($n, $out, true)) {
                 $out[] = $n;

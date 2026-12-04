@@ -170,6 +170,36 @@ final class TextTest extends TestCase
         self::assertSame('120000', Figures::normalise('1,20,000'));
     }
 
+    /**
+     * Case 41: digits glued after letters belong to a name, not a figure,
+     * except an amount written straight after a currency code.
+     */
+    public function testFigureCheckSkipsDigitsInsideNames(): void
+    {
+        // From the issue.
+        self::assertSame([], Figures::extract('COVID19 cases rose and iPhone16 launched'));
+        self::assertSame([], Figures::unverified(['COVID19 cases rose sharply'], 'Covid cases rose sharply in the city.'));
+        self::assertSame([], Figures::unverified(['Rs 1,00,000 crore'], 'It set aside 100000 crore.'));
+        // A name no longer verifies against an unrelated number.
+        self::assertSame(['16'], Figures::unverified(['16 phones, iPhone16'], 'The iPhone launched.'));
+        self::assertSame([], Figures::extract('G20 summit on H5N1 and the A320neo'));
+        // A digit after a separator inside a name is not a figure either.
+        self::assertSame([], Figures::extract('model X1,5 and v2.0'));
+
+        // Real figures glued to symbols, units or currency codes still count.
+        self::assertSame(['500'], Figures::extract('a Rs500 fee'));
+        self::assertSame(['500'], Figures::extract('a Rs.500 fee'));
+        self::assertSame(['100000'], Figures::extract('INR1,00,000 each'));
+        self::assertSame(['500'], Figures::extract('₹500 a month'));
+        self::assertSame(['5'], Figures::extract('$5bn deal'));
+        self::assertSame(['10'], Figures::extract('a 10km road'));
+        self::assertSame(['5'], Figures::extract('5G towers'));
+        self::assertSame(['2', '19'], Figures::extract('2nd wave, 19th day'));
+        self::assertSame(['45'], Figures::extract('४५ जिले'));
+        // Only a whole currency code counts: "Hrs500" is not "Rs500".
+        self::assertSame([], Figures::extract('Hrs500'));
+    }
+
     /** T74 (section 9): reported, not a hard failure on slow runners. */
     public function testFingerprintPerformance(): void
     {

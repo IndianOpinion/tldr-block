@@ -355,7 +355,9 @@ Terms used below:
     job stands. If no newer job exists, one is queued.
 41. Figure check: every number in the summary (digit runs in any script,
     normalised to ASCII digits, with thousands separators removed) must
-    appear in the source text after the same normalisation. Numbers that
+    appear in the source text after the same normalisation. Digits glued
+    after letters are part of a name and are not numbers, except an amount
+    straight after a currency code (`Rs500`). Numbers that
     do not are listed on the candidate as `unverified_figures` and shown
     to the editor as a warning. They do not block approval.
 42. Prompt injection: the article text goes in a clearly delimited user
