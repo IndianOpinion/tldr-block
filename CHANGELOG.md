@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Figure check: a decimal comma is read as a decimal point, so `3,5` is 3.5, not 35. Commas and full stops are removed only where they fit a Western or Indian grouping, and in `1.234,56` or `1,234.56` the last mark is the decimal point. `3,500` is still read as 3500 (#8).
+
 ## [0.1.0] - 2026-11-19
 
 ### Added
