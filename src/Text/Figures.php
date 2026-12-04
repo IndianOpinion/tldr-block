@@ -8,6 +8,22 @@ namespace IndianOpinion\TldrBlock\Text;
  * Figure check (PRD case 41): numbers in the summary must appear in the
  * source text after both are normalised to ASCII digits with thousands
  * separators removed.
+ *
+ * Separators are read by the shape of the number, never by locale:
+ *
+ * - A comma or full stop is a thousands separator only where it fits a
+ *   Western (`1,234,567`, `1.234.567`) or Indian (`1,00,000`) grouping.
+ * - A number with both marks takes the last one as the decimal point when
+ *   the rest fits a grouping: `1,234.56` and `1.234,56` are both 1234.56.
+ * - A single comma that cannot be a separator (`3,5`, `0,75`) is a decimal
+ *   comma. A single full stop is a decimal point.
+ * - `3,500` cannot be told apart from a decimal comma with three decimals.
+ *   It is read as 3500, the usual reading in English and Indian copy.
+ * - Anything else (`3,5,7`, `1.2.3`) keeps its full stops and loses its
+ *   commas, the same on both sides, as before.
+ *
+ * The Arabic decimal and thousands separators (U+066B, U+066C) are not
+ * ambiguous and are always read as such.
  */
 final class Figures
 {
@@ -61,19 +77,64 @@ final class Figures
         if ($chars === false) {
             return '';
         }
-        $out = '';
+        // ASCII digits first, separators kept as they are.
+        $ascii = '';
         foreach ($chars as $ch) {
-            if ($ch === ',' || $ch === "\u{066C}") {
-                continue;
-            }
-            if ($ch === '.' || $ch === "\u{066B}") {
-                $out .= '.';
-                continue;
-            }
-            $out .= (string) self::digitValue($ch);
+            $ascii .= in_array($ch, [',', '.', "\u{066B}", "\u{066C}"], true) ? $ch : (string) self::digitValue($ch);
+        }
+        if (preg_match('/[\x{066B}\x{066C}]/u', $ascii) === 1) {
+            return str_replace([',', "\u{066C}", "\u{066B}"], ['', '', '.'], $ascii);
         }
 
-        return $out;
+        return self::readSeparators($ascii);
+    }
+
+    /**
+     * Read the commas and full stops of a number made of ASCII digits.
+     */
+    private static function readSeparators(string $n): string
+    {
+        $hasComma = str_contains($n, ',');
+        $hasDot = str_contains($n, '.');
+        if (!$hasComma && !$hasDot) {
+            return $n;
+        }
+        if ($hasComma && $hasDot) {
+            $decimal = strrpos($n, ',') > strrpos($n, '.') ? ',' : '.';
+            $group = $decimal === ',' ? '.' : ',';
+            $cut = (int) strrpos($n, $decimal);
+            $integer = substr($n, 0, $cut);
+            if (!str_contains($integer, $decimal) && self::isGrouped($integer, $group)) {
+                return str_replace($group, '', $integer) . '.' . substr($n, $cut + 1);
+            }
+
+            return str_replace(',', '', $n);
+        }
+        $mark = $hasComma ? ',' : '.';
+        // A lone full stop (`1.234`) is a decimal point, never a grouping.
+        if (($mark === ',' || substr_count($n, '.') > 1) && self::isGrouped($n, $mark)) {
+            return str_replace($mark, '', $n);
+        }
+        if (substr_count($n, $mark) === 1) {
+            return str_replace($mark, '.', $n);
+        }
+
+        return str_replace(',', '', $n);
+    }
+
+    /**
+     * True when every $mark in $n is a thousands separator: Western groups of
+     * three (`1,234,567`) or Indian groups of two before a final three
+     * (`12,34,567`). A leading zero (`0,500`) is never a grouping.
+     */
+    private static function isGrouped(string $n, string $mark): bool
+    {
+        $q = preg_quote($mark, '/');
+        if (preg_match('/^[1-9]\d{0,2}(?:' . $q . '\d{3})+$/', $n) === 1) {
+            return true;
+        }
+
+        return $mark === ',' && preg_match('/^[1-9]\d?(?:,\d{2})+,\d{3}$/', $n) === 1;
     }
 
     private static function digitValue(string $ch): int

@@ -170,6 +170,52 @@ final class TextTest extends TestCase
         self::assertSame('120000', Figures::normalise('1,20,000'));
     }
 
+    /**
+     * Case 41: a comma is removed only where it is a thousands separator. A
+     * decimal comma is read as a decimal point, never as part of the integer.
+     */
+    public function testFigureCheckReadsDecimalCommas(): void
+    {
+        // From the issue: 3,5 is 3.5, not 35.
+        self::assertSame([], Figures::unverified(['Growth was 3,5 per cent'], 'Growth was 3.5 per cent.'));
+        self::assertSame(['3.5'], Figures::unverified(['Growth was 3,5 per cent'], 'Growth was 35 per cent.'));
+        // Indian and Western grouping still compare as plain integers.
+        self::assertSame([], Figures::unverified(['Rs 1,00,000 crore'], 'It set aside 100000 crore.'));
+        self::assertSame([], Figures::unverified(['1,00,000 people'], 'About 100,000 people came.'));
+        self::assertSame([], Figures::unverified(['10,00,00,000 doses'], 'It bought 100,000,000 doses.'));
+
+        $cases = [
+            '1,00,000' => '100000',
+            '12,34,567' => '1234567',
+            '3,500' => '3500',
+            '1,234,567' => '1234567',
+            '3,5' => '3.5',
+            '0,75' => '0.75',
+            // A grouped number never starts with zero.
+            '0,500' => '0.500',
+            '3.5' => '3.5',
+            // One full stop is a decimal point; several are a grouping.
+            '1.234' => '1.234',
+            '1.234.567' => '1234567',
+            // Both marks: the last one is the decimal point.
+            '1.234,56' => '1234.56',
+            '1,234.56' => '1234.56',
+            '12.345.678,9' => '12345678.9',
+            // Native digits and the Arabic separators.
+            '१,००,०००' => '100000',
+            "\u{0663}\u{066B}\u{0665}" => '3.5',
+            "\u{0661}\u{066C}\u{0660}\u{0660}\u{0660}" => '1000',
+            // Shapes that fit no rule keep the old reading on both sides.
+            '3,5,7' => '357',
+            '1.2.3' => '1.2.3',
+        ];
+        foreach ($cases as $raw => $expected) {
+            self::assertSame($expected, Figures::normalise((string) $raw), (string) $raw);
+        }
+        self::assertSame([], Figures::unverified(['1.234,56 euro'], 'The fee was 1,234.56 euro.'));
+        self::assertSame([], Figures::unverified(['1.234.567 Einwohner'], 'It has 1,234,567 residents.'));
+    }
+
     /** T74 (section 9): reported, not a hard failure on slow runners. */
     public function testFingerprintPerformance(): void
     {
