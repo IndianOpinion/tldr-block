@@ -27,6 +27,45 @@ final class TextTest extends TestCase
         self::assertSame(0, WordCounter::count(' , . ; '));
     }
 
+    /**
+     * Case 2: the zero width joiner (U+200D) and non-joiner (U+200C) are part
+     * of the spelling and never split a word. Each string below is real text
+     * as typed in its script, with the joiner written as an escape so it can
+     * be seen.
+     */
+    public function testJoinersStayInsideWords(): void
+    {
+        $zwj = "\u{200D}";
+        $zwnj = "\u{200C}";
+        // Malayalam, from the issue: chillu n, ZWJ, then "re", then a second word.
+        self::assertSame(['അവൻ' . $zwj . 'റെ', 'വീട്'], WordCounter::words('അവൻ' . $zwj . 'റെ വീട്'));
+        // Malayalam, older chillu spelling (virama + ZWJ) inside "kanmani".
+        self::assertSame(1, WordCounter::count('കണ്' . $zwj . 'മണി'));
+        // Malayalam, the same spelling at the end of "avan": the joiner stays
+        // with the word and does not add one.
+        self::assertSame(2, WordCounter::count('അവന്' . $zwj . ' വന്നു'));
+        // Hindi, from the issue: ka, virama, ZWNJ, ssa.
+        self::assertSame(1, WordCounter::count("क\u{094D}" . $zwnj . 'ष'));
+        // Hindi, as government copy is often typed (virama + ZWJ): "swachh bharat".
+        self::assertSame(2, WordCounter::count('स्' . $zwj . 'वच्' . $zwj . 'छ भारत'));
+        // Bengali: "RAB", ra + ZWJ + ya-phala.
+        self::assertSame(1, WordCounter::count('র' . $zwj . '্যাব'));
+        // Kannada: "software", with ZWNJ after the virama.
+        self::assertSame(1, WordCounter::count('ಸಾಫ್ಟ್' . $zwnj . 'ವೇರ್'));
+        // Sinhala: "Sri Lanka", ZWJ forms the rakaransaya.
+        self::assertSame(2, WordCounter::count('ශ්' . $zwj . 'රී ලංකා'));
+        // Persian: "mi-ravam" (I go), ZWNJ after the prefix.
+        self::assertSame(1, WordCounter::count('می' . $zwnj . 'روم'));
+        // A joiner on its own, or between spaces, is not a word.
+        self::assertSame(0, WordCounter::count($zwj . ' ' . $zwnj));
+        self::assertSame(2, WordCounter::count('one ' . $zwj . ' two'));
+        // The same holds on the path used when a no-space script is present:
+        // 1 Han word plus the 2 Sinhala words.
+        self::assertSame(3, WordCounter::count('新闻 ශ්' . $zwj . 'රී ලංකා'));
+        // A joiner inside a no-space run is not a character of its own.
+        self::assertSame(WordCounter::count('日本語の文章です'), WordCounter::count('日' . $zwj . '本語の文章です'));
+    }
+
     /** T10 (case 10). */
     public function testSourceTextStripsMarkupAndKeepsCaptions(): void
     {
