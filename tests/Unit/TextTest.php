@@ -200,6 +200,36 @@ final class TextTest extends TestCase
         self::assertSame([], Figures::extract('Hrs500'));
     }
 
+    /**
+     * Case 41: only scripts that put spaces between words glue digits to a
+     * name. In Chinese, Japanese, Korean and Thai a figure follows a
+     * character directly and is still checked.
+     */
+    public function testFigureCheckKeepsFiguresInScriptsWithoutSpaces(): void
+    {
+        self::assertSame(['100'], Figures::extract('共有100人死亡'));
+        self::assertSame(['100'], Figures::unverified(['共有100人死亡'], '共有200人死亡'));
+        self::assertSame(['2026', '12', '5'], Figures::extract('2026年12月5日'));
+        self::assertSame(['5'], Figures::unverified(['2026年12月5日に発表'], '2026年12月6日に発表'));
+        self::assertSame(['3'], Figures::extract('死者は3人'));
+        self::assertSame(['5'], Figures::extract('增长了5%'));
+        self::assertSame(['1.5'], Figures::extract('重さ1.5kg'));
+        self::assertSame(['100'], Figures::extract('총100명'));
+        self::assertSame(['500'], Figures::extract('ราคา500บาท'));
+    }
+
+    /** Case 41: South Asian currency short forms glued to an amount, and sizes. */
+    public function testFigureCheckReadsGluedCurrencyAndSizes(): void
+    {
+        self::assertSame(['500'], Figures::extract('रु500 जुर्माना'));
+        self::assertSame(['500'], Figures::extract('रू500'));
+        self::assertSame(['500', '5000', '200'], Figures::extract('PKR500, Tk5000 and Rp200'));
+        self::assertSame(['500'], Figures::extract('LKR500 or NPR500 or BDT500'));
+        self::assertSame(['10', '20'], Figures::extract('a 10x20 room'));
+        // A comma after a name, then a figure with a unit: the figure counts.
+        self::assertSame(['256'], Figures::extract('iPhone16,256GB'));
+    }
+
     /** T74 (section 9): reported, not a hard failure on slow runners. */
     public function testFingerprintPerformance(): void
     {

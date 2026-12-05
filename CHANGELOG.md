@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
-- Figure check: digits glued after letters (`COVID19`, `iPhone16`, `G20`) are part of a name and are no longer read as figures, so they are not flagged when the article writes the name without them. Amounts after a currency code (`Rs500`, `INR500`) and numbers followed by a unit (`10km`) still count (#9).
+- Figure check: digits glued after letters of a spaced script (`COVID19`, `iPhone16`, `G20`, `PM2.5`, `Q3`) are part of a name and are no longer read as figures, so they are not flagged when the article writes the name without them. Amounts after a currency short form (`Rs500`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`), an `x` between figures (`10x20`), numbers followed by a unit (`10km`) and digits next to Chinese, Japanese, Korean or Thai characters (`共有100人`) still count (#9).
 
 ## [0.1.0] - 2026-11-19
 

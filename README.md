@@ -177,7 +177,7 @@ The title and text of eligible posts are sent to the model provider you configur
 
 - English, Indic and other spaced scripts are counted precisely; scripts without spaces (Chinese, Japanese, Thai and others) count one word per two characters.
 - The figure check compares numbers only, not units or meaning. The editor is the check.
-- Digits glued after letters (`COVID19`, `G20`, `Q3`, `FY24`) are treated as part of a name and are not checked, except after a currency code such as `Rs500`. `COVID-19`, with a hyphen, is still checked.
+- Digits glued after letters of a spaced script (`COVID19`, `G20`, `Q3`, `FY24`, `PM2.5`) are treated as part of a name and are not checked, so a summary saying `Q4` against an article saying `Q3` is not flagged. A currency short form keeps the amount (`Rs500`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`), and so does an `x` between figures (`10x20`). `COVID-19`, with a hyphen, is still checked. In Chinese, Japanese, Korean, Thai and similar scripts, which do not put spaces between words, digits next to a character are always checked (`共有100人`, `2026年12月5日`).
 - The cost cap works only when the provider reports cost.
 - Shortcode-like bracketed words such as `[sic]` are dropped from the source text along with real shortcode tags.
 - With `gen-queue` active, its own daily cap and switch apply as well: until a gen-queue cap is set, its jobs wait.
