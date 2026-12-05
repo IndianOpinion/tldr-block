@@ -307,7 +307,10 @@ final class Settings
 
     public static function libraryMissingMessage(): string
     {
-        return __('The llm-json-php library is not loaded, so no summaries are generated. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php.', 'tldr-block');
+        return __(
+            'The llm-json-php library is not loaded, so no summaries are generated. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php.',
+            'tldr-block'
+        );
     }
 
     public static function threshold(): float
