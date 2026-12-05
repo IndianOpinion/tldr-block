@@ -268,13 +268,16 @@ final class Settings
     }
 
     /**
-     * A provider is configured when a caller is supplied by filter, or a
-     * key and at least one model are set.
+     * A provider is configured when a caller is supplied by filter, or
+     * llm-json-php is loaded and a key and at least one model are set.
      */
     public static function providerConfigured(): bool
     {
         if (has_filter('tldr_block_client')) {
             return true;
+        }
+        if (!self::libraryLoaded()) {
+            return false;
         }
         $s = self::get();
         if ($s['provider'] === 'compatible' && $s['base_url'] === '') {
@@ -282,6 +285,29 @@ final class Settings
         }
 
         return self::apiKey() !== '' && $s['models'] !== [];
+    }
+
+    /**
+     * Whether llm-json-php is loaded. Without it the plugin cannot build a
+     * caller from its settings, only use one supplied by filter.
+     */
+    public static function libraryLoaded(): bool
+    {
+        return class_exists(\IndianOpinion\LlmJson\Client::class);
+    }
+
+    /**
+     * True when no caller is supplied by filter and llm-json-php is not
+     * loaded, so the saved key and models cannot be used.
+     */
+    public static function libraryMissing(): bool
+    {
+        return !has_filter('tldr_block_client') && !self::libraryLoaded();
+    }
+
+    public static function libraryMissingMessage(): string
+    {
+        return __('The llm-json-php library is not loaded, so no summaries are generated. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php.', 'tldr-block');
     }
 
     public static function threshold(): float

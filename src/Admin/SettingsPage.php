@@ -54,7 +54,9 @@ final class SettingsPage
             delete_transient(self::NOTICE . '_' . get_current_user_id());
             $out .= '<div class="notice notice-info"><p>' . esc_html($notice) . '</p></div>';
         }
-        if (!Settings::providerConfigured()) {
+        if (Settings::libraryMissing()) {
+            $out .= '<div class="notice notice-error"><p>' . esc_html(Settings::libraryMissingMessage()) . '</p></div>';
+        } elseif (!Settings::providerConfigured()) {
             $out .= '<div class="notice notice-warning"><p>' . esc_html__('Generation is off until an API key and at least one model are set.', 'tldr-block') . '</p></div>';
         }
 
