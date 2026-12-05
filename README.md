@@ -177,6 +177,7 @@ The title and text of eligible posts are sent to the model provider you configur
 
 - English, Indic and other spaced scripts are counted precisely; scripts without spaces (Chinese, Japanese, Thai and others) count one word per two characters.
 - The figure check compares numbers only, not units or meaning. The editor is the check.
+- Separators are read by the shape of the number: `1,00,000`, `100,000` and `1.000.000` are groupings, `3,5` is 3.5, and in `1.234,56` the last mark is the decimal point. A comma before exactly three digits (`3,500`) is read as a thousands separator, so a decimal comma with three decimals is misread.
 - The cost cap works only when the provider reports cost.
 - Shortcode-like bracketed words such as `[sic]` are dropped from the source text along with real shortcode tags.
 - With `gen-queue` active, its own daily cap and switch apply as well: until a gen-queue cap is set, its jobs wait.

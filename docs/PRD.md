@@ -357,7 +357,10 @@ Terms used below:
     job stands. If no newer job exists, one is queued.
 41. Figure check: every number in the summary (digit runs in any script,
     normalised to ASCII digits, with thousands separators removed) must
-    appear in the source text after the same normalisation. Numbers that
+    appear in the source text after the same normalisation. A comma or full
+    stop is a thousands separator only where it fits a Western or Indian
+    grouping; a single comma that cannot be one is a decimal comma, and when
+    both marks appear the last one is the decimal point. Numbers that
     do not are listed on the candidate as `unverified_figures` and shown
     to the editor as a warning. They do not block approval.
 42. Prompt injection: the article text goes in a clearly delimited user
