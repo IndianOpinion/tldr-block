@@ -130,7 +130,9 @@ Terms used below:
 2. The word count counts runs of letters, combining marks and digits
    (Unicode classes L, M, N) separated by anything else. Combining marks
    belong to the word they follow, so Devanagari, Bengali, Tamil and other
-   Indic words count once, not once per syllable. For scripts written
+   Indic words count once, not once per syllable. The zero width joiner and
+   non-joiner (U+200D, U+200C) inside a word belong to it and never split
+   it; on their own they are not a word. For scripts written
    without spaces (Han, Hiragana, Katakana, Thai, Lao, Khmer, Myanmar) every
    two characters count as one word. The count is filterable.
 3. The minimum word count is a setting (default 600, range 100 to 10000)
@@ -355,7 +357,10 @@ Terms used below:
     job stands. If no newer job exists, one is queued.
 41. Figure check: every number in the summary (digit runs in any script,
     normalised to ASCII digits, with thousands separators removed) must
-    appear in the source text after the same normalisation. Digits glued
+    appear in the source text after the same normalisation. A comma or full
+    stop is a thousands separator only where it fits a Western or Indian
+    grouping; a single comma that cannot be one is a decimal comma, and when
+    both marks appear the last one is the decimal point. Digits glued
     after a letter of a script that puts spaces between words are part of
     a name and are not numbers, except an amount straight after a currency
     short form (`Rs500`, `रु500`), an `x` between figures (`10x20`) and
