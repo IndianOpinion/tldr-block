@@ -230,6 +230,35 @@ final class TextTest extends TestCase
         self::assertSame(['256'], Figures::extract('iPhone16,256GB'));
     }
 
+    /**
+     * Case 41: a fiscal or calendar period is a figure. A wrong year or
+     * quarter in a summary is a factual error, so it must be checked.
+     */
+    public function testFigureCheckReadsFiscalPeriods(): void
+    {
+        self::assertSame(['25'], Figures::unverified(['FY25 profit rose'], 'Its FY24 profit rose.'));
+        self::assertSame([], Figures::unverified(['FY24 profit rose'], 'Its FY24 profit rose.'));
+        self::assertSame(['24'], Figures::extract('FY24 profit'));
+        self::assertSame(['2025'], Figures::extract('FY2025 results'));
+        self::assertSame(['3'], Figures::extract('Q3 results'));
+        self::assertSame(['1'], Figures::extract('H1 revenue'));
+        self::assertSame(['25'], Figures::extract('CY25 outlook'));
+        self::assertSame(['3', '25'], Figures::extract('Q3FY25 results'));
+        self::assertSame(['24', '25'], Figures::extract('FY24-25 budget'));
+        // Upper case, whole word, and only the digit counts a period has.
+        self::assertSame([], Figures::extract('fy24 profit'));
+        self::assertSame([], Figures::extract('Audi Q7 launch'));
+        self::assertSame([], Figures::extract('H1B visa and H5N1'));
+        self::assertSame([], Figures::extract('FY245 and XFY24 codes'));
+        self::assertSame([], Figures::extract('Q3.5 build'));
+    }
+
+    /** QA review: a second glued amount in a comma list still counts. */
+    public function testFigureCheckReadsBothAmountsInACommaList(): void
+    {
+        self::assertSame(['500', '600'], Figures::extract('Rs500,Rs600'));
+    }
+
     /** T74 (section 9): reported, not a hard failure on slow runners. */
     public function testFingerprintPerformance(): void
     {
