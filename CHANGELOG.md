@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, the plugin no longer reports a provider as configured. Settings shows an error notice, Site Health reports the missing library, manual generation says why it is refused, and posts are not queued only to fail with `no_provider` and retry.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

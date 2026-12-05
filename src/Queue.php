@@ -106,6 +106,9 @@ final class Queue
         if (Settings::killSwitchOn()) {
             return new \WP_Error('kill_switch', __('Generation is paused by the kill switch.', 'tldr-block'), ['status' => 409]);
         }
+        if (Settings::libraryMissing()) {
+            return new \WP_Error('no_provider', Settings::libraryMissingMessage(), ['status' => 409]);
+        }
         if (!Settings::providerConfigured()) {
             return new \WP_Error('no_provider', __('No model provider is configured.', 'tldr-block'), ['status' => 409]);
         }
