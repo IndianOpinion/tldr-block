@@ -27,6 +27,27 @@ final class TextTest extends TestCase
         self::assertSame(0, WordCounter::count(' , . ; '));
     }
 
+    /**
+     * Case 2: a long article in a script written without spaces is counted in
+     * full. A single unbroken run of Han characters used to make the pattern
+     * fail ("JIT stack limit exhausted") from about 8,600 characters, and the
+     * count came back as 0, which put the post under the minimum.
+     */
+    public function testLongNoSpaceTextIsCounted(): void
+    {
+        // 12,000 Han characters with no punctuation: one run, 6,000 words.
+        self::assertSame(6000, WordCounter::count(str_repeat('中文新闻报道', 2000)));
+        // 12,000 Hiragana characters: 6,000 words.
+        self::assertSame(6000, WordCounter::count(str_repeat('ひらがな', 3000)));
+        // A realistic Chinese article of 21,500 characters, with full stops,
+        // is well over the default minimum of 600 words.
+        $article = str_repeat(str_repeat('中文新闻报道', 7) . '。', 500);
+        self::assertGreaterThan(10000, WordCounter::count($article));
+        // The same text with a Latin or Devanagari word in it takes the
+        // mixed-script path and is still counted in full.
+        self::assertSame(6002, WordCounter::count('Delhi ' . str_repeat('中文新闻报道', 2000) . ' समाचार'));
+    }
+
     /** T10 (case 10). */
     public function testSourceTextStripsMarkupAndKeepsCaptions(): void
     {
