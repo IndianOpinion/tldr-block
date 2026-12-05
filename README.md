@@ -34,17 +34,28 @@ The only runtime dependency is [indianopinion/llm-json-php](https://github.com/I
 
 **Without Composer.** Download the release zip, which bundles llm-json-php under `lib/`, and upload it in Plugins, Add New. If another plugin already loaded llm-json-php, the bundled copy is not loaded.
 
-**With Composer.** The library is not on Packagist yet, so add both repositories:
+**With Composer.** Neither this plugin nor the library is on Packagist yet (the listing is pending), so tell Composer where both live first. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your site's `composer.json` is (run `composer init` first if there is none):
 
-```json
-{
-    "repositories": [
-        {"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php"},
-        {"type": "vcs", "url": "https://github.com/IndianOpinion/tldr-block"}
-    ],
-    "require": {"indianopinion/tldr-block": "^0.1"}
-}
+```sh
+composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
+composer config repositories.tldr-block '{"type": "vcs", "url": "https://github.com/IndianOpinion/tldr-block", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
+composer require indianopinion/tldr-block
 ```
+
+- The library needs its own entry because Composer reads `repositories` only from the project's `composer.json`, never from a dependency's.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/tldr-block/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the two `repositories` lines and the last command are needed.
+- `"no-api": true` makes Composer read the repositories with git over HTTPS instead of the GitHub API. A plain `vcs` entry reads every branch and tag through the API, which allows anonymous callers 60 requests an hour, so it often fails without a GitHub token on shared machines and CI runners. With `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+llm-json-php is a plain Composer library, so it lands in the project's `vendor/` folder, not inside the plugin folder. The plugin looks for it only inside its own folder (`vendor/indianopinion/llm-json-php/` or `lib/llm-json-php/`) when no other code has loaded it, so with this install it finds the library only on a site that loads the project's `vendor/autoload.php` before plugins load. Bedrock does. On a plain WordPress site, add it to `wp-config.php` above the line that loads `wp-settings.php`, with the path to your `vendor/` folder, for example `require_once __DIR__ . '/vendor/autoload.php';` when `composer.json` is in the WordPress root, or `require_once __DIR__ . '/../vendor/autoload.php';` for WordPress in `web/`. Otherwise, unless you supply your own caller, every generation fails with the reason `no_provider` even though the settings show a provider, and no summaries appear. Then activate the plugin. When the Packagist listing is live, the `repositories` entries can go.
 
 **As a must-use plugin.** Put the plugin folder at `wp-content/mu-plugins/tldr-block/` and copy [`examples/mu-plugin-loader.php`](examples/mu-plugin-loader.php) to `wp-content/mu-plugins/`. Uninstall does not run for must-use plugins; run `wp tldr-block` commands and clean up by hand if you remove it.
 
@@ -177,6 +188,8 @@ The title and text of eligible posts are sent to the model provider you configur
 
 - English, Indic and other spaced scripts are counted precisely; scripts without spaces (Chinese, Japanese, Thai and others) count one word per two characters.
 - The figure check compares numbers only, not units or meaning. The editor is the check.
+- Separators are read by the shape of the number: `1,00,000`, `100,000` and `1.000.000` are groupings, `3,5` is 3.5, and in `1.234,56` the last mark is the decimal point. A comma before exactly three digits (`3,500`) is read as a thousands separator, so a decimal comma with three decimals is misread.
+- Digits glued after letters of a spaced script (`COVID19`, `G20`, `A320`, `PM2.5`) are treated as part of a name and are not checked, so a summary saying `iPhone17` against an article saying `iPhone16` is not flagged. A currency short form keeps the amount (`Rs500`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`), and so does an `x` between figures (`10x20`). Fiscal and calendar periods are figures too, because a wrong year or quarter is a factual error: `FY` or `CY` with two or four digits (`FY24`, `FY2025`, `CY25`), `Q1` to `Q4`, `H1` and `H2`, and a quarter or half glued to a year (`Q3FY25` gives 3 and 25). The prefix must be the whole word, in capitals, so `fy24`, `Q7`, `H5N1` and `H1B` are still names, and an article that writes the period another way (`third quarter` for `Q3`, `fiscal 2025` for `FY25`) does not support it. `COVID-19`, with a hyphen, is still checked. In Chinese, Japanese, Korean, Thai and similar scripts, which do not put spaces between words, digits next to a character are always checked (`共有100人`, `2026年12月5日`).
 - The cost cap works only when the provider reports cost.
 - Shortcode-like bracketed words such as `[sic]` are dropped from the source text along with real shortcode tags.
 - With `gen-queue` active, its own daily cap and switch apply as well: until a gen-queue cap is set, its jobs wait.
