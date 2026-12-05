@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Word count: the zero width joiner and non-joiner (U+200D, U+200C) no longer split a word, so Malayalam, Hindi, Bengali, Kannada, Sinhala and Persian words spelled with them count once (#7). Word shingles change for text that contains them, so the first save after upgrading may treat such a post as materially changed.
 - Figure check: a decimal comma is read as a decimal point, so `3,5` is 3.5, not 35. Commas and full stops are removed only where they fit a Western or Indian grouping, and in `1.234,56` or `1,234.56` the last mark is the decimal point. `3,500` is still read as 3500 (#8).
 
 ## [0.1.0] - 2026-11-19
