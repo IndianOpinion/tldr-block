@@ -35,7 +35,9 @@ final class SiteHealth
     {
         $problems = [];
         $notes = [];
-        if (!Settings::providerConfigured()) {
+        if (Settings::libraryMissing()) {
+            $problems[] = Settings::libraryMissingMessage();
+        } elseif (!Settings::providerConfigured()) {
             $problems[] = __('No model provider is configured, so no summaries are generated.', 'tldr-block');
         } else {
             $notes[] = __('A model provider is configured.', 'tldr-block');
