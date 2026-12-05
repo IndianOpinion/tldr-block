@@ -9,12 +9,19 @@ namespace IndianOpinion\TldrBlock\Text;
  *
  * A word is a run of letters, combining marks and digits (Unicode classes
  * L, M and N). Combining marks stay with the word they follow, so an Indic
- * word counts once. Scripts written without spaces (Han, Hiragana,
- * Katakana, Thai, Lao, Khmer, Myanmar) count one word per two characters.
+ * word counts once. The zero width joiner and non-joiner (U+200D, U+200C)
+ * are part of the spelling of many words in Malayalam, Hindi, Bengali,
+ * Kannada, Sinhala, Persian and other scripts, so they stay inside the word
+ * too; on their own they are not a word. Scripts written without spaces
+ * (Han, Hiragana, Katakana, Thai, Lao, Khmer, Myanmar) count one word per
+ * two characters.
  */
 final class WordCounter
 {
     private const NO_SPACE = '\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}';
+
+    /** Zero width non-joiner and zero width joiner. */
+    private const JOINERS = '\x{200C}\x{200D}';
 
     /**
      * @return list<string>
@@ -26,14 +33,18 @@ final class WordCounter
         }
         // Fast path: no script written without spaces.
         if (preg_match('/[' . self::NO_SPACE . ']/u', $text) !== 1) {
-            return preg_match_all('/[\p{L}\p{M}\p{N}]+/u', $text, $simple) === false ? [] : $simple[0];
+            $simple = '/[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}' . self::JOINERS . ']*/u';
+
+            return preg_match_all($simple, $text, $found) === false ? [] : $found[0];
         }
         // A no-space run is one character class repeated, not a repeated
         // group: a group like (?:[...]\p{M}*)+ uses stack for every
         // character and fails on a long run (from about 8,600 characters
-        // with the JIT), and a failed match would count as 0 words.
-        $pattern = '/[' . self::NO_SPACE . '][' . self::NO_SPACE . '\p{M}]*'
-            . '|(?:(?![' . self::NO_SPACE . '])[\p{L}\p{M}\p{N}])+/u';
+        // with the JIT), and a failed match would count as 0 words. Joiners
+        // go inside the class, so they neither break a run nor count.
+        $pattern = '/[' . self::NO_SPACE . '][' . self::NO_SPACE . '\p{M}' . self::JOINERS . ']*'
+            . '|(?![' . self::NO_SPACE . '])[\p{L}\p{M}\p{N}]'
+            . '(?:(?![' . self::NO_SPACE . '])[\p{L}\p{M}\p{N}' . self::JOINERS . '])*/u';
         if (preg_match_all($pattern, $text, $matches) === false) {
             return [];
         }
@@ -58,13 +69,14 @@ final class WordCounter
 
     /**
      * Cut a run of a no-space script into two-character words. A character
-     * is a base letter plus any combining marks that follow it.
+     * is a base letter plus any combining marks and joiners that follow it.
      *
      * @return list<string>
      */
     private static function pairs(string $run): array
     {
-        if (preg_match_all('/\P{M}\p{M}*/u', $run, $chars) === false) {
+        $char = '/[^\p{M}' . self::JOINERS . '][\p{M}' . self::JOINERS . ']*/u';
+        if (preg_match_all($char, $run, $chars) === false) {
             return [$run];
         }
         $out = [];
