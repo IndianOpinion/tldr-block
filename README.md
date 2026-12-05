@@ -34,17 +34,28 @@ The only runtime dependency is [indianopinion/llm-json-php](https://github.com/I
 
 **Without Composer.** Download the release zip, which bundles llm-json-php under `lib/`, and upload it in Plugins, Add New. If another plugin already loaded llm-json-php, the bundled copy is not loaded.
 
-**With Composer.** The library is not on Packagist yet, so add both repositories:
+**With Composer.** Neither this plugin nor the library is on Packagist yet (the listing is pending), so tell Composer where both live first. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your site's `composer.json` is (run `composer init` first if there is none):
 
-```json
-{
-    "repositories": [
-        {"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php"},
-        {"type": "vcs", "url": "https://github.com/IndianOpinion/tldr-block"}
-    ],
-    "require": {"indianopinion/tldr-block": "^0.1"}
-}
+```sh
+composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
+composer config repositories.tldr-block '{"type": "vcs", "url": "https://github.com/IndianOpinion/tldr-block", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
+composer require indianopinion/tldr-block
 ```
+
+- The library needs its own entry because Composer reads `repositories` only from the project's `composer.json`, never from a dependency's.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/tldr-block/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the two `repositories` lines and the last command are needed.
+- `"no-api": true` makes Composer read the repositories with git over HTTPS instead of the GitHub API. A plain `vcs` entry reads every branch and tag through the API, which allows anonymous callers 60 requests an hour, so it often fails without a GitHub token on shared machines and CI runners. With `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+llm-json-php is a plain Composer library, so it lands in the project's `vendor/` folder, not inside the plugin folder. The plugin looks for it only inside its own folder (`vendor/indianopinion/llm-json-php/` or `lib/llm-json-php/`) when no other code has loaded it, so with this install it finds the library only on a site that loads the project's `vendor/autoload.php` before plugins load. Bedrock does. On a plain WordPress site, add it to `wp-config.php` above the line that loads `wp-settings.php`, with the path to your `vendor/` folder, for example `require_once __DIR__ . '/vendor/autoload.php';` when `composer.json` is in the WordPress root, or `require_once __DIR__ . '/../vendor/autoload.php';` for WordPress in `web/`. Otherwise, unless you supply your own caller, every generation fails with the reason `no_provider` even though the settings show a provider, and no summaries appear. Then activate the plugin. When the Packagist listing is live, the `repositories` entries can go.
 
 **As a must-use plugin.** Put the plugin folder at `wp-content/mu-plugins/tldr-block/` and copy [`examples/mu-plugin-loader.php`](examples/mu-plugin-loader.php) to `wp-content/mu-plugins/`. Uninstall does not run for must-use plugins; run `wp tldr-block` commands and clean up by hand if you remove it.
 
