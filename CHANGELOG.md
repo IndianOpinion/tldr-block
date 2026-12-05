@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Word count: a long run of Han, Hiragana, Katakana, Thai, Lao, Khmer or Myanmar text no longer makes the count fail and return 0. A Chinese article of about 8,600 characters or more used to count as 0 words, fall under the minimum and never be summarised. Counts for text that worked before are unchanged.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

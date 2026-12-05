@@ -28,7 +28,12 @@ final class WordCounter
         if (preg_match('/[' . self::NO_SPACE . ']/u', $text) !== 1) {
             return preg_match_all('/[\p{L}\p{M}\p{N}]+/u', $text, $simple) === false ? [] : $simple[0];
         }
-        $pattern = '/(?:[' . self::NO_SPACE . ']\p{M}*)+|(?:(?![' . self::NO_SPACE . '])[\p{L}\p{M}\p{N}])+/u';
+        // A no-space run is one character class repeated, not a repeated
+        // group: a group like (?:[...]\p{M}*)+ uses stack for every
+        // character and fails on a long run (from about 8,600 characters
+        // with the JIT), and a failed match would count as 0 words.
+        $pattern = '/[' . self::NO_SPACE . '][' . self::NO_SPACE . '\p{M}]*'
+            . '|(?:(?![' . self::NO_SPACE . '])[\p{L}\p{M}\p{N}])+/u';
         if (preg_match_all($pattern, $text, $matches) === false) {
             return [];
         }
