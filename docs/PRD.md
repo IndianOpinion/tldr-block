@@ -355,7 +355,14 @@ Terms used below:
     job stands. If no newer job exists, one is queued.
 41. Figure check: every number in the summary (digit runs in any script,
     normalised to ASCII digits, with thousands separators removed) must
-    appear in the source text after the same normalisation. Numbers that
+    appear in the source text after the same normalisation. Digits glued
+    after a letter of a script that puts spaces between words are part of
+    a name and are not numbers, except an amount straight after a currency
+    short form (`Rs500`, `रु500`), an `x` between figures (`10x20`) and
+    a fiscal or calendar period in capitals (`FY24`, `FY2025`, `CY25`,
+    `Q1` to `Q4`, `H1`, `H2`, `Q3FY25`). In
+    scripts without spaces (Chinese, Japanese, Korean, Thai and similar),
+    digits next to a character are numbers (`共有100人`). Numbers that
     do not are listed on the candidate as `unverified_figures` and shown
     to the editor as a warning. They do not block approval.
 42. Prompt injection: the article text goes in a clearly delimited user

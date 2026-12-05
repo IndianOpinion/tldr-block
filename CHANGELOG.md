@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Figure check: digits glued after letters of a spaced script (`COVID19`, `iPhone16`, `G20`, `PM2.5`, `A320`) are part of a name and are no longer read as figures, so they are not flagged when the article writes the name without them. Amounts after a currency short form (`Rs500`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`), an `x` between figures (`10x20`), fiscal and calendar periods (`FY24`, `FY2025`, `CY25`, `Q1` to `Q4`, `H1`, `H2`, `Q3FY25`, upper case only), numbers followed by a unit (`10km`) and digits next to Chinese, Japanese, Korean or Thai characters (`共有100人`) still count (#9).
+- No longer checked: a number written straight after letters in the summary, unless the letters are one of the currency short forms or period prefixes above. A summary that says `iPhone17` when the article says `iPhone16`, or `Top20` when it says `Top10`, is no longer flagged (#9).
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

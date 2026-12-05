@@ -170,6 +170,95 @@ final class TextTest extends TestCase
         self::assertSame('120000', Figures::normalise('1,20,000'));
     }
 
+    /**
+     * Case 41: digits glued after letters belong to a name, not a figure,
+     * except an amount written straight after a currency code.
+     */
+    public function testFigureCheckSkipsDigitsInsideNames(): void
+    {
+        // From the issue.
+        self::assertSame([], Figures::extract('COVID19 cases rose and iPhone16 launched'));
+        self::assertSame([], Figures::unverified(['COVID19 cases rose sharply'], 'Covid cases rose sharply in the city.'));
+        self::assertSame([], Figures::unverified(['Rs 1,00,000 crore'], 'It set aside 100000 crore.'));
+        // A name no longer verifies against an unrelated number.
+        self::assertSame(['16'], Figures::unverified(['16 phones, iPhone16'], 'The iPhone launched.'));
+        self::assertSame([], Figures::extract('G20 summit on H5N1 and the A320neo'));
+        // A digit after a separator inside a name is not a figure either.
+        self::assertSame([], Figures::extract('model X1,5 and v2.0'));
+
+        // Real figures glued to symbols, units or currency codes still count.
+        self::assertSame(['500'], Figures::extract('a Rs500 fee'));
+        self::assertSame(['500'], Figures::extract('a Rs.500 fee'));
+        self::assertSame(['100000'], Figures::extract('INR1,00,000 each'));
+        self::assertSame(['500'], Figures::extract('₹500 a month'));
+        self::assertSame(['5'], Figures::extract('$5bn deal'));
+        self::assertSame(['10'], Figures::extract('a 10km road'));
+        self::assertSame(['5'], Figures::extract('5G towers'));
+        self::assertSame(['2', '19'], Figures::extract('2nd wave, 19th day'));
+        self::assertSame(['45'], Figures::extract('४५ जिले'));
+        // Only a whole currency code counts: "Hrs500" is not "Rs500".
+        self::assertSame([], Figures::extract('Hrs500'));
+    }
+
+    /**
+     * Case 41: only scripts that put spaces between words glue digits to a
+     * name. In Chinese, Japanese, Korean and Thai a figure follows a
+     * character directly and is still checked.
+     */
+    public function testFigureCheckKeepsFiguresInScriptsWithoutSpaces(): void
+    {
+        self::assertSame(['100'], Figures::extract('共有100人死亡'));
+        self::assertSame(['100'], Figures::unverified(['共有100人死亡'], '共有200人死亡'));
+        self::assertSame(['2026', '12', '5'], Figures::extract('2026年12月5日'));
+        self::assertSame(['5'], Figures::unverified(['2026年12月5日に発表'], '2026年12月6日に発表'));
+        self::assertSame(['3'], Figures::extract('死者は3人'));
+        self::assertSame(['5'], Figures::extract('增长了5%'));
+        self::assertSame(['1.5'], Figures::extract('重さ1.5kg'));
+        self::assertSame(['100'], Figures::extract('총100명'));
+        self::assertSame(['500'], Figures::extract('ราคา500บาท'));
+    }
+
+    /** Case 41: South Asian currency short forms glued to an amount, and sizes. */
+    public function testFigureCheckReadsGluedCurrencyAndSizes(): void
+    {
+        self::assertSame(['500'], Figures::extract('रु500 जुर्माना'));
+        self::assertSame(['500'], Figures::extract('रू500'));
+        self::assertSame(['500', '5000', '200'], Figures::extract('PKR500, Tk5000 and Rp200'));
+        self::assertSame(['500'], Figures::extract('LKR500 or NPR500 or BDT500'));
+        self::assertSame(['10', '20'], Figures::extract('a 10x20 room'));
+        // A comma after a name, then a figure with a unit: the figure counts.
+        self::assertSame(['256'], Figures::extract('iPhone16,256GB'));
+    }
+
+    /**
+     * Case 41: a fiscal or calendar period is a figure. A wrong year or
+     * quarter in a summary is a factual error, so it must be checked.
+     */
+    public function testFigureCheckReadsFiscalPeriods(): void
+    {
+        self::assertSame(['25'], Figures::unverified(['FY25 profit rose'], 'Its FY24 profit rose.'));
+        self::assertSame([], Figures::unverified(['FY24 profit rose'], 'Its FY24 profit rose.'));
+        self::assertSame(['24'], Figures::extract('FY24 profit'));
+        self::assertSame(['2025'], Figures::extract('FY2025 results'));
+        self::assertSame(['3'], Figures::extract('Q3 results'));
+        self::assertSame(['1'], Figures::extract('H1 revenue'));
+        self::assertSame(['25'], Figures::extract('CY25 outlook'));
+        self::assertSame(['3', '25'], Figures::extract('Q3FY25 results'));
+        self::assertSame(['24', '25'], Figures::extract('FY24-25 budget'));
+        // Upper case, whole word, and only the digit counts a period has.
+        self::assertSame([], Figures::extract('fy24 profit'));
+        self::assertSame([], Figures::extract('Audi Q7 launch'));
+        self::assertSame([], Figures::extract('H1B visa and H5N1'));
+        self::assertSame([], Figures::extract('FY245 and XFY24 codes'));
+        self::assertSame([], Figures::extract('Q3.5 build'));
+    }
+
+    /** QA review: a second glued amount in a comma list still counts. */
+    public function testFigureCheckReadsBothAmountsInACommaList(): void
+    {
+        self::assertSame(['500', '600'], Figures::extract('Rs500,Rs600'));
+    }
+
     /** T74 (section 9): reported, not a hard failure on slow runners. */
     public function testFingerprintPerformance(): void
     {
