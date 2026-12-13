@@ -620,3 +620,11 @@ function wp_remote_post(string $url, array $args = []): WP_Error
 {
     return new WP_Error('http_request_failed', 'No network in tests.');
 }
+function register_activation_hook(string $file, callable $cb): void
+{
+    add_action('activate_' . plugin_basename($file), $cb);
+}
+function register_deactivation_hook(string $file, callable $cb): void
+{
+    add_action('deactivate_' . plugin_basename($file), $cb);
+}

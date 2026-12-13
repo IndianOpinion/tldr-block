@@ -59,6 +59,8 @@ llm-json-php is a plain Composer library, so it lands in the project's `vendor/`
 
 **As a must-use plugin.** Put the plugin folder at `wp-content/mu-plugins/tldr-block/` and copy [`examples/mu-plugin-loader.php`](examples/mu-plugin-loader.php) to `wp-content/mu-plugins/`. Uninstall does not run for must-use plugins; run `wp tldr-block` commands and clean up by hand if you remove it.
 
+**Deactivating** removes the plugin's scheduled events and keeps settings and summaries. Posts that were waiting in the queue are marked deferred, and activating the plugin again queues them within a minute or so. Deleting the plugin from the Plugins screen runs the uninstall routine, which removes everything it stored.
+
 To build the release zip yourself: `bin/make-release.sh`.
 
 ## Quick start
