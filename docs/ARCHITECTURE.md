@@ -33,6 +33,7 @@ This document describes how the plugin is put together and records every decisio
 | `src/Admin/*` | Settings screen, review screen, Posts column, category fields, editor panel and meta box, Site Health |
 | `src/Cli/Command.php` | `wp tldr-block` commands (cases 66, 67) |
 | `src/Uninstaller.php` | Clean-up on each site (case 71) |
+| `src/Lifecycle.php` | Activation and deactivation: unschedule events on deactivate, re-queue parked posts on activate |
 | `src/Logger.php` | `tldr-block:` log lines, throttling, last five errors (section 11) |
 | `blocks/summary/` | `block.json` (apiVersion 3) and the editor script |
 | `assets/` | Front-end stylesheet, block editor panel, classic meta box script |

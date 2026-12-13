@@ -31,6 +31,7 @@ final class Plugin
         }
         self::$booted = true;
         self::$file = $file;
+        Lifecycle::register($file);
 
         add_action('init', [self::class, 'init']);
         add_action('plugins_loaded', [self::class, 'integrations'], 20);
