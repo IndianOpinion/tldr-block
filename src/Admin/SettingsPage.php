@@ -6,6 +6,7 @@ namespace IndianOpinion\TldrBlock\Admin;
 
 use IndianOpinion\TldrBlock\Clock;
 use IndianOpinion\TldrBlock\Counters;
+use IndianOpinion\TldrBlock\Llm\AddressGuard;
 use IndianOpinion\TldrBlock\Llm\CallFailed;
 use IndianOpinion\TldrBlock\Llm\CallRequest;
 use IndianOpinion\TldrBlock\Llm\ClientFactory;
@@ -56,6 +57,8 @@ final class SettingsPage
         }
         if (Settings::libraryMissing()) {
             $out .= '<div class="notice notice-error"><p>' . esc_html(Settings::libraryMissingMessage()) . '</p></div>';
+        } elseif ($s['provider'] === 'compatible' && ($refusal = AddressGuard::refusal($s['base_url'])) !== '') {
+            $out .= '<div class="notice notice-error"><p>' . esc_html($refusal) . '</p></div>';
         } elseif (!Settings::providerConfigured()) {
             $out .= '<div class="notice notice-warning"><p>' . esc_html__('Generation is off until an API key and at least one model are set.', 'tldr-block') . '</p></div>';
         }
@@ -207,7 +210,14 @@ final class SettingsPage
         if (isset($raw['heading']) && is_string($raw['heading'])) {
             $raw['heading'] = sanitize_text_field($raw['heading']);
         }
-        Settings::update($raw);
+        $stored = Settings::update($raw);
+        $submitted = isset($raw['base_url']) && is_string($raw['base_url']) ? trim($raw['base_url']) : '';
+        if ($submitted !== '' && $submitted !== $stored['base_url']) {
+            $refusal = AddressGuard::refusal($submitted);
+            if ($refusal !== '') {
+                set_transient(self::NOTICE . '_' . get_current_user_id(), __('The base URL was not saved.', 'tldr-block') . ' ' . $refusal, 120);
+            }
+        }
         if (Settings::apiKeySource() !== 'constant' && Settings::apiKeySource() !== 'environment') {
             if ($clearKey) {
                 Settings::saveApiKey('');

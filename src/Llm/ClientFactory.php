@@ -52,6 +52,12 @@ final class ClientFactory
      */
     private static function build(array $settings, string $key): Client
     {
+        if ($settings['provider'] === 'compatible') {
+            $refusal = AddressGuard::refusal($settings['base_url']);
+            if ($refusal !== '') {
+                throw new \RuntimeException($refusal);
+            }
+        }
         $provider = match ($settings['provider']) {
             'openai' => Provider::openAi($key),
             'compatible' => Provider::generic('compatible', $settings['base_url'], $key),
