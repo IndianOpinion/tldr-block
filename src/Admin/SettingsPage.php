@@ -179,7 +179,7 @@ final class SettingsPage
         $raw = isset($_POST['tldr_block']) && is_array($_POST['tldr_block']) ? wp_unslash($_POST['tldr_block']) : [];
         self::save(
             is_array($raw) ? $raw : [],
-            isset($_POST['tldr_block_api_key']) ? sanitize_text_field(wp_unslash((string) $_POST['tldr_block_api_key'])) : '',
+            sanitize_text_field(Input::text($_POST, 'tldr_block_api_key')),
             !empty($_POST['tldr_block_clear_key'])
         );
         wp_safe_redirect(admin_url('options-general.php?page=' . self::SLUG . '&updated=1'));

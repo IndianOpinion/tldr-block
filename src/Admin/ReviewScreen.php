@@ -28,7 +28,7 @@ final class ReviewScreen
             wp_die(esc_html__('You cannot view summaries.', 'tldr-block'), 403);
         }
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filters.
-        $status = isset($_GET['tldr_status']) ? sanitize_key(wp_unslash((string) $_GET['tldr_status'])) : '';
+        $status = sanitize_key(Input::text($_GET, 'tldr_status'));
         $cat = isset($_GET['tldr_cat']) ? absint($_GET['tldr_cat']) : 0;
         // phpcs:enable
         echo self::html($status, $cat); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped while built.
@@ -135,8 +135,8 @@ final class ReviewScreen
         if ($postId <= 0 || !Review::canApprove($postId)) {
             wp_die(esc_html__('You cannot review this summary.', 'tldr-block'), 403);
         }
-        $candidateId = isset($_POST['candidate_id']) ? sanitize_text_field(wp_unslash((string) $_POST['candidate_id'])) : '';
-        $do = isset($_POST['do']) ? sanitize_key(wp_unslash((string) $_POST['do'])) : '';
+        $candidateId = sanitize_text_field(Input::text($_POST, 'candidate_id'));
+        $do = sanitize_key(Input::text($_POST, 'do'));
         $r = $do === 'approve'
             ? Review::approve($postId, $candidateId, get_current_user_id())
             : Review::reject($postId, $candidateId, get_current_user_id());

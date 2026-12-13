@@ -93,7 +93,7 @@ All settings are on Settings, Summaries (capability `manage_options`). Every def
 | Change threshold | 0.10 | 0.01 to 0.90 (filter `tldr_block_change_threshold`) |
 | Debounce | 300 s | 0 to 3600 |
 | Daily cap | 50 generations | 0 to 10000; `TLDR_BLOCK_DAILY_CAP` wins |
-| Daily cost cap | none | decimal in the provider's currency |
+| Daily cost cap | none | 0 to 100000 in the provider's currency; empty for none |
 | Per-post daily limit | 3 | 1 to 20 |
 | Input limit | 30000 characters | 2000 to 200000 |
 | History entries | 5 | 0 to 20 |

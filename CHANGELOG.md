@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - README: the Composer install now works while the Packagist listing is pending. It gives commands that add this repository and llm-json-php as `vcs` sources with `"no-api": true`, so no GitHub token is needed, adds the steps that put the plugin in the site's plugins folder rather than `vendor/` (allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root), and says that the site must load the project's `vendor/autoload.php` for the plugin to find llm-json-php.
 - Word count: a long run of Han, Hiragana, Katakana, Thai, Lao, Khmer or Myanmar text no longer makes the count fail and return 0. A Chinese article of about 8,600 characters or more used to count as 0 words, fall under the minimum and never be summarised. Counts for text that worked before are unchanged.
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, the plugin no longer reports a provider as configured. Settings shows an error notice, Site Health reports the missing library, manual generation says why it is refused, and posts are not queued only to fail with `no_provider` and retry.
+- Settings: the daily cost cap is bounded at 100000 in the provider's currency, like the other caps; a larger figure is stored as 100000 (#24).
+- Admin forms: a field sent as an array (for example `tldr_block_api_key[]=x`) is read as empty instead of raising an "Array to string conversion" warning. This covers the settings, category, review and Posts list forms (#24).
 
 ## [0.1.0] - 2026-11-19
 

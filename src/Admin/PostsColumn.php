@@ -79,7 +79,7 @@ final class PostsColumn
             return;
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-        $current = isset($_GET[self::QUERY_VAR]) ? sanitize_key(wp_unslash((string) $_GET[self::QUERY_VAR])) : '';
+        $current = sanitize_key(Input::text($_GET, self::QUERY_VAR));
         echo '<select name="' . esc_attr(self::QUERY_VAR) . '"><option value="">' . esc_html__('All summary states', 'tldr-block') . '</option>';
         foreach (PostState::STATUSES as $s) {
             echo '<option value="' . esc_attr($s) . '"' . selected($current, $s, false) . '>' . esc_html(self::label($s)) . '</option>';
@@ -93,7 +93,7 @@ final class PostsColumn
             return;
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-        $status = isset($_GET[self::QUERY_VAR]) ? sanitize_key(wp_unslash((string) $_GET[self::QUERY_VAR])) : '';
+        $status = sanitize_key(Input::text($_GET, self::QUERY_VAR));
         $meta = self::metaQuery($status);
         if ($meta !== null) {
             $query->set('meta_query', [$meta]);
