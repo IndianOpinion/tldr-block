@@ -51,14 +51,14 @@ final class TermFields
 
     public static function save(int $termId): void
     {
-        if (!isset($_POST['_tldr_block_term_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash((string) $_POST['_tldr_block_term_nonce'])), 'tldr_block_term')) {
+        if (!isset($_POST['_tldr_block_term_nonce']) || !wp_verify_nonce(sanitize_text_field(Input::text($_POST, '_tldr_block_term_nonce')), 'tldr_block_term')) {
             return;
         }
         if (!current_user_can('manage_categories')) {
             return;
         }
-        $mode = isset($_POST['tldr_block_mode']) ? sanitize_key(wp_unslash((string) $_POST['tldr_block_mode'])) : 'inherit';
-        $min = isset($_POST['tldr_block_min_words']) && $_POST['tldr_block_min_words'] !== '' ? absint($_POST['tldr_block_min_words']) : null;
+        $mode = isset($_POST['tldr_block_mode']) ? sanitize_key(Input::text($_POST, 'tldr_block_mode')) : 'inherit';
+        $min = Input::text($_POST, 'tldr_block_min_words') !== '' ? absint(Input::text($_POST, 'tldr_block_min_words')) : null;
         self::apply($termId, $mode, $min);
     }
 

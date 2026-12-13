@@ -25,6 +25,8 @@ final class Settings
 
     public const PROVIDERS = ['openrouter', 'openai', 'compatible'];
     public const STATUSES = ['publish', 'future', 'pending', 'draft'];
+    /** Highest daily cost cap, in the provider's currency. */
+    public const COST_CAP_MAX = 100000.0;
 
     /**
      * @return SettingsArray
@@ -160,7 +162,8 @@ final class Settings
             if ($v === null || $v === '') {
                 $out['cost_cap'] = null;
             } elseif (is_numeric($v) && (float) $v >= 0) {
-                $out['cost_cap'] = (float) $v;
+                // Bounded like the other caps; a larger figure is no guard.
+                $out['cost_cap'] = min(self::COST_CAP_MAX, (float) $v);
             }
         }
         if (isset($in['provider']) && in_array($in['provider'], self::PROVIDERS, true)) {
