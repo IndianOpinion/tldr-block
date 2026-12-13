@@ -15,6 +15,9 @@ final class Counters
     public const HOLD = 'tldr_block_hold_until';
     private const LOCK_TTL = 30;
 
+    /** The exact lock value this process wrote, or null when it holds none. */
+    private static ?string $held = null;
+
     /**
      * @return array{day: string, count: int, cost: float, cost_seen: bool, cap_reached_sent: list<string>}
      */
@@ -176,56 +179,103 @@ final class Counters
      * expired lock is taken over by one conditional `UPDATE`. add_option()
      * is not used: it checks and then upserts, so two processes could both
      * believe they hold the lock.
+     *
+     * The stored value is `<expiry>:<token>`, with a random token per
+     * acquisition, so release() removes only the row this holder wrote. A
+     * holder that overran its expiry and was taken over leaves the new
+     * holder's row in place.
      */
     public static function acquire(): bool
     {
         $now = Clock::now();
-        $until = $now + self::LOCK_TTL;
+        $value = (string) ($now + self::LOCK_TTL) . ':' . bin2hex(random_bytes(8));
         global $wpdb;
         if ($wpdb instanceof \wpdb) {
             $inserted = self::exec($wpdb, $wpdb->prepare(
                 "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
                 $wpdb->options,
                 self::LOCK,
-                (string) $until
+                $value
             ));
             if ($inserted === 1) {
                 self::forget(self::LOCK);
+                self::$held = $value;
                 return true;
             }
+            // SUBSTRING_INDEX keeps the cast clean (no truncation warning in
+            // strict mode) and also reads a bare expiry left by 0.1.0.
             $taken = self::exec($wpdb, $wpdb->prepare(
-                'UPDATE %i SET option_value = %s WHERE option_name = %s AND CAST(option_value AS UNSIGNED) < %d',
+                "UPDATE %i SET option_value = %s WHERE option_name = %s AND CAST(SUBSTRING_INDEX(option_value, ':', 1) AS UNSIGNED) < %d",
                 $wpdb->options,
-                (string) $until,
+                $value,
                 self::LOCK,
                 $now
             ));
             self::forget(self::LOCK);
+            if ($taken === 1) {
+                self::$held = $value;
+                return true;
+            }
 
-            return $taken === 1;
+            return false;
         }
         // No database layer (unit tests without wpdb): best effort.
-        if (add_option(self::LOCK, $until, '', false)) {
+        if (add_option(self::LOCK, $value, '', false)) {
+            self::$held = $value;
             return true;
         }
-        $held = get_option(self::LOCK, 0);
-        if (is_numeric($held) && (int) $held < $now) {
-            update_option(self::LOCK, $until, false);
+        if (self::expiryOf(get_option(self::LOCK, '')) < $now) {
+            update_option(self::LOCK, $value, false);
+            self::$held = $value;
             return true;
         }
 
         return false;
     }
 
+    /**
+     * Drop the lock, but only the row this process wrote. When the row now
+     * holds another value, another process took the lock over after this
+     * one's expiry, and its row is left alone.
+     */
     public static function release(): void
     {
-        global $wpdb;
-        if ($wpdb instanceof \wpdb) {
-            self::exec($wpdb, $wpdb->prepare('DELETE FROM %i WHERE option_name = %s', $wpdb->options, self::LOCK));
-            self::forget(self::LOCK);
+        $value = self::$held;
+        self::$held = null;
+        if ($value === null) {
             return;
         }
-        delete_option(self::LOCK);
+        global $wpdb;
+        if ($wpdb instanceof \wpdb) {
+            $deleted = self::exec($wpdb, $wpdb->prepare(
+                'DELETE FROM %i WHERE option_name = %s AND option_value = %s',
+                $wpdb->options,
+                self::LOCK,
+                $value
+            ));
+            self::forget(self::LOCK);
+            if ($deleted === 0) {
+                Logger::log('warning', 'lock was taken over before release', [], 'lock');
+            }
+            return;
+        }
+        if (get_option(self::LOCK, '') === $value) {
+            delete_option(self::LOCK);
+        }
+    }
+
+    /** The expiry part of a lock value: `<expiry>:<token>`, or a bare expiry. */
+    private static function expiryOf(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+        if (!is_string($value)) {
+            return 0;
+        }
+        $head = explode(':', $value, 2)[0];
+
+        return ctype_digit($head) ? (int) $head : 0;
     }
 
     /** Rows affected, or -1 when the statement could not be built or run. */

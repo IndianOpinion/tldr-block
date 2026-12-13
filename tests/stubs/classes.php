@@ -220,8 +220,8 @@ class wpdb
             $opts[$m[1]] = $m[2];
             return 1;
         }
-        if (preg_match("/^UPDATE `[^`]+` SET option_value = '([^']*)' WHERE option_name = '([^']*)' AND CAST\\(option_value AS UNSIGNED\\) < (\\d+)$/", $sql, $m) === 1) {
-            if (array_key_exists($m[2], $opts) && (int) $opts[$m[2]] < (int) $m[3]) {
+        if (preg_match("/^UPDATE `[^`]+` SET option_value = '([^']*)' WHERE option_name = '([^']*)' AND CAST\\(SUBSTRING_INDEX\\(option_value, ':', 1\\) AS UNSIGNED\\) < (\\d+)$/", $sql, $m) === 1) {
+            if (array_key_exists($m[2], $opts) && (int) explode(':', (string) $opts[$m[2]], 2)[0] < (int) $m[3]) {
                 $opts[$m[2]] = $m[1];
                 return 1;
             }
@@ -231,6 +231,13 @@ class wpdb
             $had = array_key_exists($m[1], $opts);
             unset($opts[$m[1]]);
             return $had ? 1 : 0;
+        }
+        if (preg_match("/^DELETE FROM `[^`]+` WHERE option_name = '([^']*)' AND option_value = '([^']*)'$/", $sql, $m) === 1) {
+            if (array_key_exists($m[1], $opts) && (string) $opts[$m[1]] === $m[2]) {
+                unset($opts[$m[1]]);
+                return 1;
+            }
+            return 0;
         }
         // Mirror the transient delete against the stub store.
         if (preg_match_all("/LIKE '([^']*)'/", $sql, $m) > 0) {
