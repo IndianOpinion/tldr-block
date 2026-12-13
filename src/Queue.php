@@ -135,7 +135,9 @@ final class Queue
 
     public static function mayForce(): bool
     {
-        if (defined('WP_CLI') && WP_CLI) {
+        // WP-CLI without --user is trusted like the shell; with --user the
+        // named user's capabilities apply.
+        if (defined('WP_CLI') && WP_CLI && get_current_user_id() === 0) {
             return true;
         }
         $cap = apply_filters('tldr_block_settings_capability', 'manage_options');

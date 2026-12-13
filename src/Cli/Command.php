@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IndianOpinion\TldrBlock\Cli;
 
+use IndianOpinion\TldrBlock\Admin\SettingsPage;
 use IndianOpinion\TldrBlock\Clock;
 use IndianOpinion\TldrBlock\Counters;
 use IndianOpinion\TldrBlock\Eligibility;
@@ -16,6 +17,10 @@ use IndianOpinion\TldrBlock\Text\Fingerprint;
 
 /**
  * Generate, review state and run summary jobs. Nothing here approves.
+ *
+ * Without --user, WP-CLI is trusted like the shell it runs in. With
+ * --user, that user's capabilities apply: the commands that change state
+ * refuse a user who could not do the same thing in the admin screens.
  */
 final class Command
 {
@@ -44,6 +49,7 @@ final class Command
      */
     public function backfill(array $args, array $assoc): void
     {
+        self::requireSettingsCap();
         $limit = isset($assoc['limit']) ? max(1, (int) $assoc['limit']) : 50;
         $type = isset($assoc['post_type']) ? (string) $assoc['post_type'] : (Settings::get()['post_types'][0] ?? 'post');
         $dry = !empty($assoc['dry-run']);
@@ -175,6 +181,7 @@ final class Command
     public function generate(array $args, array $assoc): void
     {
         $id = absint($args[0] ?? 0);
+        self::requireCap('edit_post', $id);
         $r = Queue::manual($id, ['manual' => true, 'force' => !empty($assoc['force'])]);
         if ($r instanceof \WP_Error) {
             \WP_CLI::error($r->get_error_code() . ': ' . $r->get_error_message());
@@ -195,6 +202,7 @@ final class Command
      */
     public function run(array $args, array $assoc): void
     {
+        self::requireSettingsCap();
         $max = isset($assoc['max']) ? max(1, (int) $assoc['max']) : 3;
         $ran = 0;
         foreach (self::queuedIds() as $id) {
@@ -221,6 +229,7 @@ final class Command
      */
     public function pause(array $args = [], array $assoc = []): void
     {
+        self::requireSettingsCap();
         Settings::update(['generation' => 'off']);
         \WP_CLI::success('Generation paused.');
     }
@@ -233,12 +242,32 @@ final class Command
      */
     public function resume(array $args = [], array $assoc = []): void
     {
+        self::requireSettingsCap();
         Settings::update(['generation' => 'on']);
         if (Settings::killSwitchLocked()) {
             \WP_CLI::warning('TLDR_BLOCK_DISABLED is set, so generation stays off.');
             return;
         }
         \WP_CLI::success('Generation resumed.');
+    }
+
+    private static function requireSettingsCap(): void
+    {
+        self::requireCap(SettingsPage::capability());
+    }
+
+    /**
+     * Stop with an error when --user named a user who lacks the capability.
+     * No --user (user 0) is the trusted shell and passes.
+     */
+    private static function requireCap(string $cap, mixed ...$args): void
+    {
+        if (get_current_user_id() === 0) {
+            return;
+        }
+        if (!current_user_can($cap, ...$args)) {
+            \WP_CLI::error(sprintf('The user named by --user does not have the %s capability needed for this command. Nothing was changed.', $cap));
+        }
     }
 
     /** @return list<int> */

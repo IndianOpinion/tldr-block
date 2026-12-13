@@ -40,6 +40,8 @@ final class AdminTest extends TestCase
         WpStub::$cron = [];
         WpStub::$postmeta[1] = array_intersect_key(WpStub::$postmeta[1], [$done => true]);
 
+        // WP-CLI from the shell, without --user (approved() left user 2 current).
+        WpStub::$userId = 0;
         $cmd = new Command();
         $cmd->backfill([], ['dry-run' => true]);
         self::assertSame([], WpStub::events(Queue::EVENT));
