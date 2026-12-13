@@ -180,6 +180,8 @@ wp tldr-block resume
 
 Backfill queues published posts with no summary, newest first, up to today's remaining cap; `--spread` schedules the rest on following days. It never approves anything. On a quiet site, add a system cron such as `*/5 * * * * wp tldr-block run --max=3`.
 
+Without `--user`, WP-CLI is trusted like the shell it runs in. With `--user`, that user's capabilities apply: `pause`, `resume`, `run` and `backfill` need the settings capability (`manage_options` by default), `generate` needs `edit_post` on the post, and `generate --force` also needs the settings capability. A user without them gets an error and nothing changes. `status` only reads.
+
 ## Privacy
 
 The title and text of eligible posts are sent to the model provider you configure. Password-protected and private posts are not sent. No reader, commenter or author data is sent. Say so in your privacy policy; the plugin adds a suggested paragraph to the privacy policy guide. The API key is never printed back, sent to the browser or logged.
