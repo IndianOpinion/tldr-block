@@ -89,7 +89,13 @@ final class Settings
      */
     public static function update(array $changes): array
     {
-        $next = self::sanitize($changes, self::get());
+        $current = self::get();
+        $next = self::sanitize($changes, $current);
+        // The address check resolves the host, so it runs on save, not in
+        // sanitize() (which runs on every read). A refused URL is not stored.
+        if ($next['base_url'] !== $current['base_url'] && Llm\AddressGuard::refusal($next['base_url']) !== '') {
+            $next['base_url'] = $current['base_url'];
+        }
         update_option(self::OPTION, $next, true);
 
         return $next;

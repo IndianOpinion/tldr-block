@@ -99,7 +99,7 @@ All settings are on Settings, Summaries (capability `manage_options`). Every def
 | History entries | 5 | 0 to 20 |
 | Feeds | off | on, off |
 | REST content insertion | off | on, off |
-| Provider | OpenRouter | OpenRouter, OpenAI, OpenAI-compatible (base URL) |
+| Provider | OpenRouter | OpenRouter, OpenAI, OpenAI-compatible (base URL: https, public address only unless `TLDR_BLOCK_ALLOW_LOCAL_BASE_URL` is set) |
 | Model chain | empty | one to three model ids |
 | Script check | on | reject output mostly in the wrong script |
 | Debug logging | off | adds token counts, model and duration |
@@ -111,6 +111,7 @@ Constants (they win over settings and lock the field):
 | `TLDR_BLOCK_DISABLED` | bool | kill switch locked on |
 | `TLDR_BLOCK_API_KEY` | string | API key; the environment variable of the same name is next, then the stored option |
 | `TLDR_BLOCK_DAILY_CAP` | int | daily cap |
+| `TLDR_BLOCK_ALLOW_LOCAL_BASE_URL` | bool | allow an OpenAI-compatible base URL on plain http or on a loopback, private, link-local or reserved address (a self-hosted provider); the `tldr_block_allow_local_base_url` filter can also decide, per URL |
 
 Per category (Posts, Categories): mode (inherit, on, off) and a minimum words override. Per post (the Summary panel): follow the category, always on, always off.
 
@@ -151,7 +152,7 @@ The stylesheet is under 1 KB, uses logical properties (right-to-left works) and 
 
 Actions: `tldr_block_queued`, `tldr_block_generated`, `tldr_block_failed`, `tldr_block_deferred`, `tldr_block_approved`, `tldr_block_rejected`, `tldr_block_withdrawn`, `tldr_block_stale`, `tldr_block_display_changed`, `tldr_block_cap_reached`, `tldr_block_log`.
 
-Filters: `tldr_block_is_eligible`, `tldr_block_allow_private`, `tldr_block_mode`, `tldr_block_word_count`, `tldr_block_source_text`, `tldr_block_language`, `tldr_block_prompt`, `tldr_block_schema`, `tldr_block_validate`, `tldr_block_client`, `tldr_block_daily_cap`, `tldr_block_approve_capability`, `tldr_block_settings_capability`, `tldr_block_should_autoinsert`, `tldr_block_heading_tag`, `tldr_block_html`, `tldr_block_load_styles`, `tldr_block_debounce_seconds`, `tldr_block_change_threshold`, `tldr_block_default_settings`.
+Filters: `tldr_block_is_eligible`, `tldr_block_allow_private`, `tldr_block_mode`, `tldr_block_word_count`, `tldr_block_source_text`, `tldr_block_language`, `tldr_block_prompt`, `tldr_block_schema`, `tldr_block_validate`, `tldr_block_client`, `tldr_block_daily_cap`, `tldr_block_approve_capability`, `tldr_block_settings_capability`, `tldr_block_should_autoinsert`, `tldr_block_heading_tag`, `tldr_block_html`, `tldr_block_load_styles`, `tldr_block_debounce_seconds`, `tldr_block_change_threshold`, `tldr_block_default_settings`, `tldr_block_allow_local_base_url`.
 
 Purging a page cache when a summary appears or disappears:
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IndianOpinion\TldrBlock\Admin;
 
 use IndianOpinion\TldrBlock\Clock;
+use IndianOpinion\TldrBlock\Llm\AddressGuard;
 use IndianOpinion\TldrBlock\Logger;
 use IndianOpinion\TldrBlock\Queue;
 use IndianOpinion\TldrBlock\Settings;
@@ -37,6 +38,8 @@ final class SiteHealth
         $notes = [];
         if (Settings::libraryMissing()) {
             $problems[] = Settings::libraryMissingMessage();
+        } elseif (Settings::get()['provider'] === 'compatible' && ($refusal = AddressGuard::refusal(Settings::get()['base_url'])) !== '') {
+            $problems[] = $refusal;
         } elseif (!Settings::providerConfigured()) {
             $problems[] = __('No model provider is configured, so no summaries are generated.', 'tldr-block');
         } else {
