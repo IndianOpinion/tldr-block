@@ -96,9 +96,9 @@ final class SettingsPage
 
         $locked = Settings::killSwitchLocked();
         $out .= self::row(__('Generation', 'tldr-block'), self::select('generation', ['on' => __('On', 'tldr-block'), 'off' => __('Off (kill switch)', 'tldr-block')], $locked ? 'off' : $s['generation'], $locked)
-            . ($locked ? ' <em>' . esc_html__('Locked off by TLDR_BLOCK_DISABLED.', 'tldr-block') . '</em>' : ''));
-        $out .= self::row(__('Display', 'tldr-block'), self::select('display', ['on' => __('On', 'tldr-block'), 'off' => __('Off', 'tldr-block')], $s['display']));
-        $out .= self::row(__('Global default mode', 'tldr-block'), self::select('default_mode', ['on' => __('On', 'tldr-block'), 'off' => __('Off', 'tldr-block')], $s['default_mode']));
+            . ($locked ? ' <em>' . esc_html__('Locked off by TLDR_BLOCK_DISABLED.', 'tldr-block') . '</em>' : ''), self::id('generation'));
+        $out .= self::row(__('Display', 'tldr-block'), self::select('display', ['on' => __('On', 'tldr-block'), 'off' => __('Off', 'tldr-block')], $s['display']), self::id('display'));
+        $out .= self::row(__('Global default mode', 'tldr-block'), self::select('default_mode', ['on' => __('On', 'tldr-block'), 'off' => __('Off', 'tldr-block')], $s['default_mode']), self::id('default_mode'));
 
         $types = '';
         foreach (get_post_types(['public' => true], 'names') as $type) {
@@ -113,48 +113,55 @@ final class SettingsPage
             $statuses .= self::checkbox('statuses][', $st, in_array($st, $s['statuses'], true), $st) . '<br />';
         }
         $out .= self::row(__('Trigger statuses', 'tldr-block'), $statuses);
-        $out .= self::row(__('Minimum words', 'tldr-block'), self::number('min_words', $s['min_words'], 100, 10000));
-        $out .= self::row(__('Format', 'tldr-block'), self::select('format', ['bullets' => __('Bullet points', 'tldr-block'), 'paragraph' => __('Paragraph', 'tldr-block')], $s['format']));
-        $out .= self::row(__('Points (min, max)', 'tldr-block'), self::number('points_min', $s['points_min'], 1, 8) . ' ' . self::number('points_max', $s['points_max'], 1, 10));
-        $out .= self::row(__('Words per point', 'tldr-block'), self::number('point_words', $s['point_words'], 8, 60));
-        $out .= self::row(__('Paragraph words', 'tldr-block'), self::number('paragraph_words', $s['paragraph_words'], 30, 200));
-        $out .= self::row(__('Heading text', 'tldr-block'), '<input type="text" maxlength="60" name="tldr_block[heading]" value="' . esc_attr($s['heading']) . '" />');
+        $out .= self::row(__('Minimum words', 'tldr-block'), self::number('min_words', $s['min_words'], 100, 10000), self::id('min_words'));
+        $out .= self::row(__('Format', 'tldr-block'), self::select('format', ['bullets' => __('Bullet points', 'tldr-block'), 'paragraph' => __('Paragraph', 'tldr-block')], $s['format']), self::id('format'));
+        $out .= self::row(
+            __('Points (min, max)', 'tldr-block'),
+            self::number('points_min', $s['points_min'], 1, 8, false, __('Points, minimum', 'tldr-block'))
+                . ' ' . self::number('points_max', $s['points_max'], 1, 10, false, __('Points, maximum', 'tldr-block'))
+        );
+        $out .= self::row(__('Words per point', 'tldr-block'), self::number('point_words', $s['point_words'], 8, 60), self::id('point_words'));
+        $out .= self::row(__('Paragraph words', 'tldr-block'), self::number('paragraph_words', $s['paragraph_words'], 30, 200), self::id('paragraph_words'));
+        $out .= self::row(__('Heading text', 'tldr-block'), '<input id="tldr-block-heading" type="text" maxlength="60" name="tldr_block[heading]" value="' . esc_attr($s['heading']) . '" />', self::id('heading'));
         $placements = [
             'top' => __('Top', 'tldr-block'),
             'after_first_paragraph' => __('After the first paragraph', 'tldr-block'),
             'none' => __('None (shortcode, block or template only)', 'tldr-block'),
         ];
-        $out .= self::row(__('Placement', 'tldr-block'), self::select('placement', $placements, $s['placement']));
+        $out .= self::row(__('Placement', 'tldr-block'), self::select('placement', $placements, $s['placement']), self::id('placement'));
         $stale = ['hide' => __('Hide until a new summary is approved', 'tldr-block'), 'keep' => __('Keep showing the old summary', 'tldr-block')];
-        $out .= self::row(__('Stale display', 'tldr-block'), self::select('stale_display', $stale, $s['stale_display']));
-        $out .= self::row(__('Change threshold', 'tldr-block'), '<input type="number" step="0.01" min="0.01" max="0.90" name="tldr_block[threshold]" value="' . esc_attr((string) $s['threshold']) . '" />');
-        $out .= self::row(__('Debounce (seconds)', 'tldr-block'), self::number('debounce', $s['debounce'], 0, 3600));
-        $out .= self::row(__('Daily cap', 'tldr-block'), self::number('daily_cap', Settings::dailyCap(), 0, 10000, Settings::dailyCapLocked()));
-        $costCap = '<input type="number" step="0.0001" min="0" name="tldr_block[cost_cap]" value="' . esc_attr($s['cost_cap'] === null ? '' : (string) $s['cost_cap']) . '" />';
+        $out .= self::row(__('Stale display', 'tldr-block'), self::select('stale_display', $stale, $s['stale_display']), self::id('stale_display'));
+        $threshold = '<input id="tldr-block-threshold" type="number" step="0.01" min="0.01" max="0.90" name="tldr_block[threshold]" value="' . esc_attr((string) $s['threshold']) . '" />';
+        $out .= self::row(__('Change threshold', 'tldr-block'), $threshold, self::id('threshold'));
+        $out .= self::row(__('Debounce (seconds)', 'tldr-block'), self::number('debounce', $s['debounce'], 0, 3600), self::id('debounce'));
+        $out .= self::row(__('Daily cap', 'tldr-block'), self::number('daily_cap', Settings::dailyCap(), 0, 10000, Settings::dailyCapLocked()), self::id('daily_cap'));
+        $costCap = '<input id="tldr-block-cost-cap" type="number" step="0.0001" min="0" name="tldr_block[cost_cap]" value="' . esc_attr($s['cost_cap'] === null ? '' : (string) $s['cost_cap']) . '" />';
         $out .= self::row(
             __('Daily cost cap', 'tldr-block'),
-            $costCap . self::describe(__('Provider currency. Blank means none. Applies only when the provider reports cost.', 'tldr-block'))
+            $costCap . self::describe(__('Provider currency. Blank means none. Applies only when the provider reports cost.', 'tldr-block')),
+            self::id('cost_cap')
         );
-        $out .= self::row(__('Per-post daily limit', 'tldr-block'), self::number('post_limit', $s['post_limit'], 1, 20));
-        $out .= self::row(__('Input limit (characters)', 'tldr-block'), self::number('input_limit', $s['input_limit'], 2000, 200000));
-        $out .= self::row(__('History entries', 'tldr-block'), self::number('history', $s['history'], 0, 20));
-        $out .= self::row(__('Feeds', 'tldr-block'), self::select('feeds', ['off' => __('Off', 'tldr-block'), 'on' => __('On', 'tldr-block')], $s['feeds']));
-        $out .= self::row(__('REST content insertion', 'tldr-block'), self::select('rest_content', ['off' => __('Off', 'tldr-block'), 'on' => __('On', 'tldr-block')], $s['rest_content']));
-        $out .= self::row(__('Provider', 'tldr-block'), self::select('provider', ['openrouter' => 'OpenRouter', 'openai' => 'OpenAI', 'compatible' => __('OpenAI-compatible (base URL)', 'tldr-block')], $s['provider']));
-        $out .= self::row(__('Base URL', 'tldr-block'), '<input type="url" class="regular-text" name="tldr_block[base_url]" value="' . esc_attr($s['base_url']) . '" />');
-        $models = '<input type="text" class="regular-text" name="tldr_block[models]" value="' . esc_attr(implode(', ', $s['models'])) . '" />';
-        $out .= self::row(__('Model chain', 'tldr-block'), $models . self::describe(__('One to three model ids, comma separated, primary first.', 'tldr-block')));
+        $out .= self::row(__('Per-post daily limit', 'tldr-block'), self::number('post_limit', $s['post_limit'], 1, 20), self::id('post_limit'));
+        $out .= self::row(__('Input limit (characters)', 'tldr-block'), self::number('input_limit', $s['input_limit'], 2000, 200000), self::id('input_limit'));
+        $out .= self::row(__('History entries', 'tldr-block'), self::number('history', $s['history'], 0, 20), self::id('history'));
+        $out .= self::row(__('Feeds', 'tldr-block'), self::select('feeds', ['off' => __('Off', 'tldr-block'), 'on' => __('On', 'tldr-block')], $s['feeds']), self::id('feeds'));
+        $out .= self::row(__('REST content insertion', 'tldr-block'), self::select('rest_content', ['off' => __('Off', 'tldr-block'), 'on' => __('On', 'tldr-block')], $s['rest_content']), self::id('rest_content'));
+        $providers = ['openrouter' => 'OpenRouter', 'openai' => 'OpenAI', 'compatible' => __('OpenAI-compatible (base URL)', 'tldr-block')];
+        $out .= self::row(__('Provider', 'tldr-block'), self::select('provider', $providers, $s['provider']), self::id('provider'));
+        $out .= self::row(__('Base URL', 'tldr-block'), '<input id="tldr-block-base-url" type="url" class="regular-text" name="tldr_block[base_url]" value="' . esc_attr($s['base_url']) . '" />', self::id('base_url'));
+        $models = '<input id="tldr-block-models" type="text" class="regular-text" name="tldr_block[models]" value="' . esc_attr(implode(', ', $s['models'])) . '" />';
+        $out .= self::row(__('Model chain', 'tldr-block'), $models . self::describe(__('One to three model ids, comma separated, primary first.', 'tldr-block')), self::id('models'));
 
         $source = Settings::apiKeySource();
         if ($source === 'constant' || $source === 'environment') {
             $key = '<em>' . esc_html(sprintf(__('Set by the %s (ends in %s).', 'tldr-block'), $source, Settings::apiKeyHint())) . '</em>';
         } else {
             $hint = Settings::apiKeyHint();
-            $key = '<input type="password" autocomplete="off" class="regular-text" name="tldr_block_api_key" value="" placeholder="'
+            $key = '<input type="password" id="tldr-block-api-key" autocomplete="off" class="regular-text" name="tldr_block_api_key" value="" placeholder="'
                 . esc_attr($hint === '' ? __('not set', 'tldr-block') : sprintf(__('set, ends in %s', 'tldr-block'), $hint)) . '" />'
                 . ' <label><input type="checkbox" name="tldr_block_clear_key" value="1" /> ' . esc_html__('Remove the stored key', 'tldr-block') . '</label>';
         }
-        $out .= self::row(__('API key', 'tldr-block'), $key);
+        $out .= self::row(__('API key', 'tldr-block'), $key, $source === 'constant' || $source === 'environment' ? '' : 'tldr-block-api-key');
         $out .= self::row(__('Script check', 'tldr-block'), self::checkbox('script_check', '1', $s['script_check'], __('Reject output mostly in the wrong script', 'tldr-block')));
         $out .= self::row(__('Debug logging', 'tldr-block'), self::checkbox('debug', '1', $s['debug'], __('Add token counts, model and duration to the log', 'tldr-block')));
         $out .= '</tbody></table>';
@@ -306,15 +313,27 @@ final class SettingsPage
         return ' <span class="description">' . esc_html($text) . '</span>';
     }
 
-    private static function row(string $label, string $field): string
+    /**
+     * One form row. With $for, the row heading is a label for the field
+     * with that id, so screen readers announce the field by name.
+     */
+    private static function row(string $label, string $field, string $for = ''): string
     {
-        return '<tr><th scope="row">' . esc_html($label) . '</th><td>' . $field . '</td></tr>';
+        $th = $for === '' ? esc_html($label) : '<label for="' . esc_attr($for) . '">' . esc_html($label) . '</label>';
+
+        return '<tr><th scope="row">' . $th . '</th><td>' . $field . '</td></tr>';
+    }
+
+    /** The id of the field for a setting, for example tldr-block-min-words. */
+    private static function id(string $name): string
+    {
+        return 'tldr-block-' . str_replace('_', '-', $name);
     }
 
     /** @param array<string, string> $options */
     private static function select(string $name, array $options, string $current, bool $disabled = false): string
     {
-        $html = '<select name="tldr_block[' . esc_attr($name) . ']"' . ($disabled ? ' disabled="disabled"' : '') . '>';
+        $html = '<select id="' . esc_attr(self::id($name)) . '" name="tldr_block[' . esc_attr($name) . ']"' . ($disabled ? ' disabled="disabled"' : '') . '>';
         foreach ($options as $value => $label) {
             $html .= '<option value="' . esc_attr($value) . '"' . selected($current, $value, false) . '>' . esc_html($label) . '</option>';
         }
@@ -322,9 +341,10 @@ final class SettingsPage
         return $html . '</select>';
     }
 
-    private static function number(string $name, int $value, int $min, int $max, bool $disabled = false): string
+    private static function number(string $name, int $value, int $min, int $max, bool $disabled = false, string $ariaLabel = ''): string
     {
-        return '<input type="number" name="tldr_block[' . esc_attr($name) . ']" value="' . esc_attr((string) $value) . '" min="' . $min . '" max="' . $max . '"'
+        return '<input type="number" id="' . esc_attr(self::id($name)) . '"' . ($ariaLabel === '' ? '' : ' aria-label="' . esc_attr($ariaLabel) . '"')
+            . ' name="tldr_block[' . esc_attr($name) . ']" value="' . esc_attr((string) $value) . '" min="' . $min . '" max="' . $max . '"'
             . ($disabled ? ' disabled="disabled"' : '') . ' />';
     }
 }

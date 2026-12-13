@@ -83,12 +83,17 @@ final class ReviewScreen
     {
         $out = '<div class="wrap"><h1>' . esc_html__('Summaries to review', 'tldr-block') . '</h1>';
         $out .= '<form method="get"><input type="hidden" name="post_type" value="post" /><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '" />';
-        $out .= '<select name="tldr_status"><option value="">' . esc_html__('All statuses', 'tldr-block') . '</option>';
+        $out .= '<label for="tldr-block-review-status" class="screen-reader-text">' . esc_html__('Filter by summary status', 'tldr-block') . '</label>';
+        $out .= '<select id="tldr-block-review-status" name="tldr_status"><option value="">' . esc_html__('All statuses', 'tldr-block') . '</option>';
         foreach (self::FILTER_STATUSES as $st) {
             $out .= '<option value="' . esc_attr($st) . '"' . selected($status, $st, false) . '>' . esc_html(PostsColumn::label($st)) . '</option>';
         }
         $out .= '</select> ';
-        $out .= wp_dropdown_categories(['show_option_all' => __('All categories', 'tldr-block'), 'name' => 'tldr_cat', 'selected' => $category, 'echo' => 0, 'hide_empty' => 0]);
+        $out .= '<label for="tldr-block-review-category" class="screen-reader-text">' . esc_html__('Filter by category', 'tldr-block') . '</label>';
+        $out .= wp_dropdown_categories([
+            'show_option_all' => __('All categories', 'tldr-block'), 'name' => 'tldr_cat', 'id' => 'tldr-block-review-category',
+            'selected' => $category, 'echo' => 0, 'hide_empty' => 0,
+        ]);
         $out .= ' <button class="button">' . esc_html__('Filter', 'tldr-block') . '</button></form>';
 
         $rows = self::rows($status, $category);

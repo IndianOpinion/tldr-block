@@ -80,7 +80,8 @@ final class PostsColumn
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
         $current = isset($_GET[self::QUERY_VAR]) ? sanitize_key(wp_unslash((string) $_GET[self::QUERY_VAR])) : '';
-        echo '<select name="' . esc_attr(self::QUERY_VAR) . '"><option value="">' . esc_html__('All summary states', 'tldr-block') . '</option>';
+        echo '<label for="tldr-block-filter" class="screen-reader-text">' . esc_html__('Filter by summary state', 'tldr-block') . '</label>';
+        echo '<select id="tldr-block-filter" name="' . esc_attr(self::QUERY_VAR) . '"><option value="">' . esc_html__('All summary states', 'tldr-block') . '</option>';
         foreach (PostState::STATUSES as $s) {
             echo '<option value="' . esc_attr($s) . '"' . selected($current, $s, false) . '>' . esc_html(self::label($s)) . '</option>';
         }
