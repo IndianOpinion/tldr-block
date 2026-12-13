@@ -316,7 +316,7 @@ function post_type_supports(string $type, string $feature): bool
 }
 function wp_dropdown_categories(array $args = []): string
 {
-    return '<select name="' . ($args['name'] ?? 'cat') . '"></select>';
+    return '<select name="' . ($args['name'] ?? 'cat') . '" id="' . ($args['id'] ?? $args['name'] ?? 'cat') . '"></select>';
 }
 
 /**
