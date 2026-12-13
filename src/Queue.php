@@ -114,6 +114,7 @@ final class Queue
         }
         $reason = Eligibility::reason($postId, ['manual' => true, 'force' => $force]);
         if ($reason !== '') {
+            // translators: %s: a short reason code, for example short or mode_off.
             return new \WP_Error('not_eligible', sprintf(__('This post is not eligible: %s.', 'tldr-block'), $reason), ['status' => 409, 'reason' => $reason]);
         }
         if (Counters::remaining() <= 0) {

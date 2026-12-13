@@ -207,6 +207,8 @@ The title and text of eligible posts are sent to the model provider you configur
 
 **Who can approve?** Users with `edit_others_posts` (editors and administrators). Change it with `tldr_block_approve_capability`. Authors see the panel read-only and can ask for a regeneration.
 
+**How do I translate it?** The template is `languages/tldr-block.pot`. Translate it with any PO editor (Poedit, Loco Translate, GlotPress) and save `tldr-block-<locale>.po` and `.mo` (for example `tldr-block-hi_IN.mo`) in the plugin's `languages/` folder, or in `wp-content/languages/plugins/`, which survives updates. The editor panel strings also need the JSON files that `wp i18n make-json` builds from the `.po`; put those in `wp-content/languages/plugins/`. No translations ship yet.
+
 **How do I see it working?** Settings, Summaries shows today's count, cost, pending reviews, failed and deferred jobs, the next run and the last five errors. Site Health has a test. Log lines start with `tldr-block:`.
 
 Design notes and every decision are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The requirements are in [`docs/PRD.md`](docs/PRD.md).

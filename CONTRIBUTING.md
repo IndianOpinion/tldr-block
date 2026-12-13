@@ -23,6 +23,18 @@ composer check            # all three
 
 All three must pass before a pull request is merged. CI runs them on PHP 8.1, 8.2 and 8.3. Write code that runs on 8.1: no readonly classes, no DNF types, no `true` type, no constants in traits.
 
+## Translations
+
+`languages/tldr-block.pot` is the translation template. A test fails when a string in `src/` is missing from it. After adding or changing a translatable string, regenerate it with WP-CLI (no WordPress install needed):
+
+```sh
+wp i18n make-pot . languages/tldr-block.pot --slug=tldr-block --domain=tldr-block \
+  --exclude=vendor,tests,lib,build,node_modules,docs,examples \
+  --headers='{"Report-Msgid-Bugs-To":"https://github.com/IndianOpinion/tldr-block/issues"}'
+```
+
+Give every string with a placeholder a `// translators:` comment on the line above, and number the placeholders when there is more than one (`%1$s`, `%2$s`).
+
 ## Style
 
 - `declare(strict_types=1);` in every PHP file, namespace `IndianOpinion\TldrBlock`.

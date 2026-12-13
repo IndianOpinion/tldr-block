@@ -114,6 +114,7 @@ final class ReviewScreen
                     $out .= '</ul>';
                 }
                 foreach ((array) ($candidate['warnings'] ?? []) as $w) {
+                    // translators: %s: a warning from the output check on this summary.
                     $out .= '<p class="description">' . esc_html(sprintf(__('Warning: %s', 'tldr-block'), (string) $w)) . '</p>';
                 }
             }

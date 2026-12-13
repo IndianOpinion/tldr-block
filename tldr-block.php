@@ -11,6 +11,7 @@
  * License:           MIT
  * License URI:       https://opensource.org/licenses/MIT
  * Text Domain:       tldr-block
+ * Domain Path:       /languages
  */
 
 declare(strict_types=1);
