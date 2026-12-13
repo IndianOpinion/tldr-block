@@ -147,10 +147,12 @@ final class SettingsPage
 
         $source = Settings::apiKeySource();
         if ($source === 'constant' || $source === 'environment') {
-            $key = '<em>' . esc_html(sprintf(__('Set by the %s (ends in %s).', 'tldr-block'), $source, Settings::apiKeyHint())) . '</em>';
+            // translators: %1$s: where the key is set, constant or environment. %2$s: the last four characters of the key.
+            $key = '<em>' . esc_html(sprintf(__('Set by the %1$s (ends in %2$s).', 'tldr-block'), $source, Settings::apiKeyHint())) . '</em>';
         } else {
             $hint = Settings::apiKeyHint();
             $key = '<input type="password" autocomplete="off" class="regular-text" name="tldr_block_api_key" value="" placeholder="'
+                // translators: %s: the last four characters of the stored API key.
                 . esc_attr($hint === '' ? __('not set', 'tldr-block') : sprintf(__('set, ends in %s', 'tldr-block'), $hint)) . '" />'
                 . ' <label><input type="checkbox" name="tldr_block_clear_key" value="1" /> ' . esc_html__('Remove the stored key', 'tldr-block') . '</label>';
         }
@@ -245,6 +247,7 @@ final class SettingsPage
         }
         $refusal = Counters::reserve();
         if ($refusal !== '') {
+            // translators: %s: why the test call was refused.
             return ['ok' => false, 'message' => sprintf(__('Test connection refused: %s.', 'tldr-block'), $refusal)];
         }
         try {
@@ -262,9 +265,11 @@ final class SettingsPage
         } catch (CallFailed $e) {
             Logger::log('error', 'test connection failed', ['class' => $e->errorClass]);
 
+            // translators: %s: a short error code, for example timeout.
             return ['ok' => false, 'message' => sprintf(__('Test connection failed (%s). The call counted against the daily cap.', 'tldr-block'), $e->errorClass)];
         }
 
+        // translators: %1$s: the id of the model that answered.
         return ['ok' => true, 'message' => sprintf(__('Test connection worked: %1$s answered. The call counted against the daily cap.', 'tldr-block'), $r->model)];
     }
 

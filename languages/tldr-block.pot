@@ -1,0 +1,737 @@
+# Copyright (C) 2026 Indian Opinion
+# This file is distributed under the MIT.
+msgid ""
+msgstr ""
+"Project-Id-Version: tldr-block 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/IndianOpinion/tldr-block/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-13T10:28:53+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: tldr-block\n"
+
+#. Plugin Name of the plugin
+#: tldr-block.php
+msgid "tldr-block"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: tldr-block.php
+msgid "https://github.com/IndianOpinion/tldr-block"
+msgstr ""
+
+#. Description of the plugin
+#: tldr-block.php
+msgid "A short, editor-approved summary at the top of long posts. Regenerated when the post changes, stored in post meta, with a shortcode, a block and per-category switches."
+msgstr ""
+
+#. Author of the plugin
+#: tldr-block.php
+msgid "Indian Opinion"
+msgstr ""
+
+#: src/Admin/EditorPanel.php:48
+#: src/Admin/PostsColumn.php:53
+#: src/Renderer.php:69
+#: src/Settings.php:47
+#: assets/editor-panel.js:58
+#: assets/editor-panel.js:144
+#: blocks/summary/editor.js:27
+#: blocks/summary/editor.js:55
+msgid "Summary"
+msgstr ""
+
+#: src/Admin/EditorPanel.php:65
+msgid "Loading summary state..."
+msgstr ""
+
+#: src/Admin/EditorPanel.php:67
+#: src/Admin/SiteHealth.php:48
+#: src/Queue.php:107
+msgid "Generation is paused by the kill switch."
+msgstr ""
+
+#: src/Admin/PostsColumn.php:31
+msgid "None"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:32
+msgid "Queued"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:33
+msgid "Generating"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:34
+msgid "Pending review"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:35
+msgid "Approved"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:36
+msgid "Rejected"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:37
+msgid "Failed"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:38
+msgid "Deferred"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:39
+msgid "Withdrawn"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:40
+msgid "Too short"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:41
+msgid "Stale"
+msgstr ""
+
+#: src/Admin/PostsColumn.php:83
+msgid "All summary states"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:22
+#: src/Admin/SettingsPage.php:34
+#: src/Admin/SettingsPage.php:50
+#: src/Admin/SiteHealth.php:24
+#: src/Admin/SiteHealth.php:72
+#: src/Admin/TermFields.php:44
+#: src/Admin/TermFields.php:48
+msgid "Summaries"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:28
+msgid "You cannot view summaries."
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:84
+msgid "Summaries to review"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:86
+msgid "All statuses"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:91
+msgid "All categories"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:92
+msgid "Filter"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:96
+msgid "Nothing to review."
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:98
+msgid "Post"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:98
+msgid "Status"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:99
+#: assets/editor-panel.js:74
+#: assets/metabox.js:49
+msgid "Candidate"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:99
+msgid "Actions"
+msgstr ""
+
+#. translators: %s: a warning from the output check on this summary.
+#: src/Admin/ReviewScreen.php:118
+#, php-format
+msgid "Warning: %s"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:123
+#: assets/editor-panel.js:85
+#: assets/metabox.js:55
+msgid "Approve"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:124
+#: assets/editor-panel.js:97
+#: assets/metabox.js:70
+msgid "Reject"
+msgstr ""
+
+#: src/Admin/ReviewScreen.php:137
+msgid "You cannot review this summary."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:40
+#: src/Admin/SettingsPage.php:177
+#: src/Admin/SettingsPage.php:225
+msgid "You cannot manage these settings."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:60
+msgid "Generation is off until an API key and at least one model are set."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:64
+msgid "Today"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:66
+msgid "Generations"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:67
+msgid "Cost"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:67
+msgid "not reported"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:68
+msgid "Cost cap"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:69
+#: src/Admin/SettingsPage.php:296
+msgid "none"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:70
+msgid "inactive: the provider has not reported cost today"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:71
+msgid "Pending reviews"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:72
+msgid "Failed jobs"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:73
+msgid "Deferred jobs"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:74
+msgid "Next scheduled run"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:77
+msgid "Credit hold until"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:85
+msgid "Last errors"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+msgid "Generation"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+#: src/Admin/SettingsPage.php:100
+#: src/Admin/SettingsPage.php:101
+#: src/Admin/SettingsPage.php:141
+#: src/Admin/SettingsPage.php:142
+#: src/Admin/TermFields.php:36
+msgid "On"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:98
+msgid "Off (kill switch)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:99
+msgid "Locked off by TLDR_BLOCK_DISABLED."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:100
+msgid "Display"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:100
+#: src/Admin/SettingsPage.php:101
+#: src/Admin/SettingsPage.php:141
+#: src/Admin/SettingsPage.php:142
+#: src/Admin/TermFields.php:36
+msgid "Off"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:101
+msgid "Global default mode"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:110
+msgid "Post types"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:115
+msgid "Trigger statuses"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:116
+msgid "Minimum words"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:117
+msgid "Format"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:117
+msgid "Bullet points"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:117
+msgid "Paragraph"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:118
+msgid "Points (min, max)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:119
+msgid "Words per point"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:120
+msgid "Paragraph words"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:121
+msgid "Heading text"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:123
+msgid "Top"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:124
+msgid "After the first paragraph"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:125
+msgid "None (shortcode, block or template only)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:127
+msgid "Placement"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:128
+msgid "Hide until a new summary is approved"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:128
+msgid "Keep showing the old summary"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:129
+msgid "Stale display"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:130
+msgid "Change threshold"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:131
+msgid "Debounce (seconds)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:132
+msgid "Daily cap"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:135
+msgid "Daily cost cap"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:136
+msgid "Provider currency. Blank means none. Applies only when the provider reports cost."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:138
+msgid "Per-post daily limit"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:139
+msgid "Input limit (characters)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:140
+msgid "History entries"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:141
+msgid "Feeds"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:142
+msgid "REST content insertion"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:143
+msgid "Provider"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:143
+msgid "OpenAI-compatible (base URL)"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:144
+msgid "Base URL"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:146
+msgid "Model chain"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:146
+msgid "One to three model ids, comma separated, primary first."
+msgstr ""
+
+#. translators: %1$s: where the key is set, constant or environment. %2$s: the last four characters of the key.
+#: src/Admin/SettingsPage.php:151
+#, php-format
+msgid "Set by the %1$s (ends in %2$s)."
+msgstr ""
+
+#. translators: %s: the last four characters of the stored API key.
+#: src/Admin/SettingsPage.php:156
+msgid "not set"
+msgstr ""
+
+#. translators: %s: the last four characters of the stored API key.
+#: src/Admin/SettingsPage.php:156
+#, php-format
+msgid "set, ends in %s"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:157
+msgid "Remove the stored key"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:159
+msgid "API key"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:160
+msgid "Script check"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:160
+msgid "Reject output mostly in the wrong script"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:161
+msgid "Debug logging"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:161
+msgid "Add token counts, model and duration to the log"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:163
+msgid "Save settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:168
+msgid "Test connection"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:169
+msgid "Makes one tiny call. It counts against the daily cap."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:242
+msgid "Test connection refused: generation is paused by the kill switch."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:246
+msgid "Test connection: no provider is configured."
+msgstr ""
+
+#. translators: %s: why the test call was refused.
+#: src/Admin/SettingsPage.php:251
+#, php-format
+msgid "Test connection refused: %s."
+msgstr ""
+
+#. translators: %s: a short error code, for example timeout.
+#: src/Admin/SettingsPage.php:269
+#, php-format
+msgid "Test connection failed (%s). The call counted against the daily cap."
+msgstr ""
+
+#. translators: %1$s: the id of the model that answered.
+#: src/Admin/SettingsPage.php:273
+#, php-format
+msgid "Test connection worked: %1$s answered. The call counted against the daily cap."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:299
+msgid "(overdue)"
+msgstr ""
+
+#: src/Admin/SiteHealth.php:41
+msgid "No model provider is configured, so no summaries are generated."
+msgstr ""
+
+#: src/Admin/SiteHealth.php:43
+msgid "A model provider is configured."
+msgstr ""
+
+#: src/Admin/SiteHealth.php:47
+msgid "Generation is locked off by TLDR_BLOCK_DISABLED."
+msgstr ""
+
+#: src/Admin/SiteHealth.php:52
+msgid "WP-Cron is disabled and jobs are overdue, so no system cron seems to run it. Add a system cron for wp cron event run --due-now or wp tldr-block run."
+msgstr ""
+
+#. translators: %d: number of summary jobs.
+#: src/Admin/SiteHealth.php:56
+#, php-format
+msgid "%d summary jobs are overdue by more than an hour."
+msgstr ""
+
+#. translators: %s: the last error message the plugin logged.
+#: src/Admin/SiteHealth.php:61
+#, php-format
+msgid "Last error: %s"
+msgstr ""
+
+#: src/Admin/SiteHealth.php:70
+msgid "Summaries are working"
+msgstr ""
+
+#: src/Admin/SiteHealth.php:70
+msgid "Summaries need attention"
+msgstr ""
+
+#: src/Admin/TermFields.php:36
+msgid "Inherit"
+msgstr ""
+
+#: src/Admin/TermFields.php:41
+msgid "Blank inherits."
+msgstr ""
+
+#: src/Admin/TermFields.php:45
+#: src/Admin/TermFields.php:49
+msgid "Summary minimum words"
+msgstr ""
+
+#: src/Plugin.php:131
+msgid "The approved summary shown to readers, or null."
+msgstr ""
+
+#: src/Plugin.php:152
+msgid "This site uses a third-party language model provider to draft short summaries of some posts. The title and text of those posts are sent to the provider. No reader, commenter or author data is sent. An editor reviews every summary before it is shown."
+msgstr ""
+
+#: src/Queue.php:104
+msgid "Only users who manage the settings can force generation."
+msgstr ""
+
+#: src/Queue.php:113
+msgid "No model provider is configured."
+msgstr ""
+
+#. translators: %s: a short reason code, for example short or mode_off.
+#: src/Queue.php:118
+#, php-format
+msgid "This post is not eligible: %s."
+msgstr ""
+
+#: src/Queue.php:121
+msgid "The daily generation cap is reached."
+msgstr ""
+
+#: src/Queue.php:125
+msgid "This post reached its daily generation limit."
+msgstr ""
+
+#: src/Rest/Controller.php:84
+msgid "Post not found."
+msgstr ""
+
+#: src/Rest/Controller.php:87
+msgid "You cannot edit this post."
+msgstr ""
+
+#: src/Rest/Controller.php:100
+msgid "You cannot review summaries."
+msgstr ""
+
+#: src/Review.php:39
+#: src/Review.php:115
+msgid "This candidate was replaced by a newer one. Reload the panel."
+msgstr ""
+
+#: src/Review.php:152
+msgid "There is no live summary to withdraw."
+msgstr ""
+
+#: src/Review.php:175
+msgid "That history entry does not exist."
+msgstr ""
+
+#: src/Review.php:214
+msgid "The summary did not pass validation."
+msgstr ""
+
+#: src/Settings.php:310
+msgid "The llm-json-php library is not loaded, so no summaries are generated. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php."
+msgstr ""
+
+#: assets/editor-panel.js:64
+#: assets/metabox.js:42
+msgid "Status:"
+msgstr ""
+
+#: assets/editor-panel.js:64
+#: assets/metabox.js:42
+msgid "stale"
+msgstr ""
+
+#: assets/editor-panel.js:66
+#: assets/metabox.js:44
+msgid "Live summary"
+msgstr ""
+
+#: assets/editor-panel.js:70
+#: assets/metabox.js:52
+msgid "Warning:"
+msgstr ""
+
+#: assets/editor-panel.js:77
+#: assets/editor-panel.js:124
+#: assets/metabox.js:87
+msgid "One point per line"
+msgstr ""
+
+#: assets/editor-panel.js:89
+#: assets/metabox.js:58
+msgid "Edit and approve"
+msgstr ""
+
+#: assets/editor-panel.js:93
+#: assets/metabox.js:63
+msgid "Save and approve"
+msgstr ""
+
+#: assets/editor-panel.js:96
+#: assets/metabox.js:71
+msgid "Reason (optional)"
+msgstr ""
+
+#: assets/editor-panel.js:99
+msgid "Reject and keep previous"
+msgstr ""
+
+#: assets/editor-panel.js:103
+#: assets/metabox.js:77
+msgid "Generate"
+msgstr ""
+
+#: assets/editor-panel.js:106
+#: assets/metabox.js:80
+msgid "Withdraw"
+msgstr ""
+
+#: assets/editor-panel.js:111
+#: assets/metabox.js:83
+msgid "Restore previous"
+msgstr ""
+
+#: assets/editor-panel.js:122
+#: assets/metabox.js:86
+msgid "Write my own"
+msgstr ""
+
+#: assets/editor-panel.js:127
+#: assets/metabox.js:89
+msgid "Save my summary"
+msgstr ""
+
+#: assets/editor-panel.js:133
+msgid "This post"
+msgstr ""
+
+#: assets/editor-panel.js:136
+msgid "Follow the category"
+msgstr ""
+
+#: assets/editor-panel.js:137
+msgid "Always on"
+msgstr ""
+
+#: assets/editor-panel.js:138
+msgid "Always off"
+msgstr ""
+
+#: assets/metabox.js:72
+msgid "Keep the previous summary?"
+msgstr ""
+
+#: blocks/summary/editor.js:17
+#: blocks/summary/editor.js:24
+msgid "No summary yet"
+msgstr ""
+
+#: blocks/summary/editor.js:20
+msgid "Summaries are off for this category"
+msgstr ""
+
+#: blocks/summary/editor.js:24
+msgid "Summary pending review"
+msgstr ""
+
+#: blocks/summary/editor.js:57
+msgid "Heading"
+msgstr ""
+
+#: blocks/summary/editor.js:62
+msgid "Show heading"
+msgstr ""
+
+#: blocks/summary/block.json
+msgctxt "block title"
+msgid "Summary"
+msgstr ""
+
+#: blocks/summary/block.json
+msgctxt "block description"
+msgid "The approved summary of this post. Shows nothing until an editor approves one."
+msgstr ""
+
+#: blocks/summary/block.json
+msgctxt "block keyword"
+msgid "tldr"
+msgstr ""
+
+#: blocks/summary/block.json
+msgctxt "block keyword"
+msgid "summary"
+msgstr ""
+
+#: blocks/summary/block.json
+msgctxt "block keyword"
+msgid "key points"
+msgstr ""

@@ -52,10 +52,12 @@ final class SiteHealth
             $problems[] = __('WP-Cron is disabled and jobs are overdue, so no system cron seems to run it. Add a system cron for wp cron event run --due-now or wp tldr-block run.', 'tldr-block');
         }
         if ($overdue > 0) {
+            // translators: %d: number of summary jobs.
             $problems[] = sprintf(__('%d summary jobs are overdue by more than an hour.', 'tldr-block'), $overdue);
         }
         $errors = Logger::recentErrors();
         if ($errors !== []) {
+            // translators: %s: the last error message the plugin logged.
             $notes[] = sprintf(__('Last error: %s', 'tldr-block'), $errors[0]['message']);
         }
         $good = $problems === [];
